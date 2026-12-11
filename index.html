@@ -197,12 +197,20 @@
             backdrop-filter: blur(12px);
         }
 
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
     </style>
 </head>
-<body class="flex items-center justify-center p-2 sm:p-4 min-h-screen">
+<body class="w-full h-dvh min-h-dvh overflow-hidden flex items-stretch justify-center p-0 m-0">
 
-    <!-- Main Mobile App Container -->
-    <div class="w-full max-w-md glass-card rounded-3xl overflow-hidden relative flex flex-col h-[92vh] sm:h-[720px] max-h-[800px]">
+    <!-- Main Mobile App Container (Full Screen Mobile App View) -->
+    <div id="mainAppContainer" class="w-full h-dvh max-w-none rounded-none glass-card overflow-hidden relative flex flex-col">
 
         <!-- 1. TOP HEADER -->
         <header class="px-5 py-3.5 flex items-center justify-between border-b border-white/10 bg-black/25 shrink-0">
@@ -508,6 +516,7 @@
                 <h2 class="font-bold text-sm">আমার প্রোফাইল</h2>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="openMyProfileSettings()" aria-label="প্রোফাইল সেটিংস" title="প্রোফাইল সেটিংস" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white"><i class="fa-solid fa-gear"></i></button>
+                    <button type="button" onclick="shareMyProfileLink()" aria-label="প্রোফাইল শেয়ার করুন" title="প্রোফাইল শেয়ার করুন" class="w-9 h-9 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/35 text-pink-200"><i class="fa-solid fa-share-nodes"></i></button>
                     <button type="button" onclick="openMyProfileMoreMenu()" aria-label="আরও অপশন" title="আরও অপশন" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                 </div>
             </div>
@@ -578,7 +587,7 @@
 
         <!-- ENDRZO PROFILE SETTINGS + MORE MENU -->
         <div id="myProfileSettingsModal" class="hidden absolute inset-0 z-[60] bg-slate-950/95 backdrop-blur-xl flex flex-col overflow-y-auto">
-            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between"><h3 class="font-bold text-sm">⚙️ Account Settings</h3><button onclick="closeMyProfilePanels()" class="w-8 h-8 rounded-full bg-white/10">✕</button></div>
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between"><h3 class="font-bold text-sm">⚙️ অ্যাকাউন্ট সেটিংস</h3><button onclick="closeMyProfilePanels()" class="w-8 h-8 rounded-full bg-white/10">✕</button></div>
             <div class="p-4 space-y-3 text-xs">
                 <label class="flex items-center justify-between rounded-xl bg-white/5 border border-white/10 p-3"><span>Private Account</span><input id="profilePrivateToggle" type="checkbox" onchange="saveProfilePrivacySetting('isPrivate',this.checked)" class="w-5 h-5 accent-pink-500"></label>
                 <label class="flex items-center justify-between rounded-xl bg-white/5 border border-white/10 p-3"><span>Public Account</span><input id="profilePublicToggle" type="checkbox" onchange="saveProfilePrivacySetting('isPrivate',!this.checked)" class="w-5 h-5 accent-pink-500"></label>
@@ -594,11 +603,11 @@
             </div>
         </div>
         <div id="myProfileMoreModal" class="hidden absolute inset-0 z-[60] bg-slate-950/95 backdrop-blur-xl flex flex-col overflow-y-auto">
-            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between"><h3 class="font-bold text-sm">⋮ More Options</h3><button onclick="closeMyProfilePanels()" class="w-8 h-8 rounded-full bg-white/10">✕</button></div>
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between"><h3 class="font-bold text-sm">⋮ আরও অপশন</h3><button onclick="closeMyProfilePanels()" class="w-8 h-8 rounded-full bg-white/10">✕</button></div>
             <div class="p-4 space-y-3 text-xs">
                 <button onclick="showIncomingFriendRequests()" class="w-full text-left rounded-xl bg-white/5 border border-white/10 p-3"><i class="fa-solid fa-user-group mr-2 text-pink-300"></i>Friend Requests <span id="friendRequestBadge" class="ml-1 text-pink-300"></span></button>
                 <button onclick="openAddBusinessForm()" class="w-full text-left rounded-xl bg-white/5 border border-white/10 p-3"><i class="fa-solid fa-briefcase mr-2 text-amber-300"></i>Add Business</button>
-                <button onclick="openEndrzoLogoutBanner()" class="w-full text-left rounded-xl bg-red-500/10 border border-red-400/20 p-3 text-red-200"><i class="fa-solid fa-right-from-bracket mr-2"></i>Log Out</button>
+                <button onclick="openEndrzoLogoutBanner()" class="w-full text-left rounded-xl bg-red-500/10 border border-red-400/20 p-3 text-red-200"><i class="fa-solid fa-right-from-bracket mr-2"></i>লগ আউট</button>
                 <div id="friendRequestsResults" class="space-y-2"></div>
                 <div id="addBusinessPanel" class="hidden rounded-xl bg-white/5 border border-white/10 p-3 space-y-2"><b>Business Profile</b><input id="businessNameInput" placeholder="Business name" class="w-full rounded-lg bg-slate-900 border border-white/10 p-3"><input id="businessWebsiteInput" type="url" placeholder="ওয়েবসাইট লিংক" class="w-full rounded-lg bg-slate-900 border border-white/10 p-3"><textarea id="businessAboutInput" placeholder="About your business" class="w-full rounded-lg bg-slate-900 border border-white/10 p-3"></textarea><button onclick="saveBusinessDraft()" class="w-full rounded-lg bg-amber-500/20 p-3">Save Business Details</button></div>
                 <div id="addAccountPanel" class="hidden rounded-xl bg-white/5 border border-white/10 p-3 space-y-2"><b class="block text-sm">Add or Switch Account</b><p class="text-[11px] text-white/60">নাম ও পাসওয়ার্ড দিয়ে অন্য অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p><input id="addAccountName" type="text" maxlength="32" autocomplete="username" placeholder="অ্যাকাউন্টের নাম" class="w-full rounded-lg bg-slate-900 border border-white/10 p-3"><input id="addAccountPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" class="w-full rounded-lg bg-slate-900 border border-white/10 p-3"><button type="button" onclick="switchEndrzoAccount(false)" class="w-full rounded-lg bg-cyan-500/20 p-3">আগের অ্যাকাউন্টে লগইন</button><button type="button" onclick="switchEndrzoAccount(true)" class="w-full rounded-lg bg-purple-500/20 p-3">নতুন অ্যাকাউন্ট তৈরি</button><p id="addAccountStatus" class="text-[11px] text-white/60"></p></div>
@@ -612,11 +621,11 @@
                 <div class="p-6 text-center">
                     <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-pink-300/30 bg-pink-500/15 text-pink-300 shadow-lg shadow-pink-950/40"><i class="fa-solid fa-right-from-bracket text-2xl"></i></div>
                     <h3 class="text-xl font-black tracking-wide text-white">ENDRZO</h3>
-                    <p class="mt-2 text-sm font-semibold text-white">Are you sure you want to log out?</p>
-                    <p class="mt-1 text-xs text-slate-400">You will need to sign in again to access your account.</p>
+                    <p class="mt-2 text-sm font-semibold text-white">আপনি কি নিশ্চিত যে আপনি লগ আউট করতে চান?</p>
+                    <p class="mt-1 text-xs text-slate-400">আপনার অ্যাকাউন্টে প্রবেশ করতে আবার সাইন ইন করতে হবে।</p>
                     <div class="mt-6 grid grid-cols-2 gap-3">
-                        <button type="button" onclick="closeEndrzoLogoutBanner()" class="rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white">Cancel</button>
-                        <button id="endrzoConfirmLogoutBtn" type="button" onclick="confirmEndrzoLogout()" class="rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-pink-950/40">Log Out</button>
+                        <button type="button" onclick="closeEndrzoLogoutBanner()" class="rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white">বাতিল</button>
+                        <button id="endrzoConfirmLogoutBtn" type="button" onclick="confirmEndrzoLogout()" class="rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-pink-950/40">লগ আউট</button>
                     </div>
                     <p id="endrzoLogoutStatus" class="mt-3 min-h-4 text-xs text-slate-300"></p>
                 </div>
@@ -954,11 +963,14 @@
                     <button type="button" onclick="switchAdminTab('posts')" id="tabBtn-posts" class="w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-pink-500/25 to-purple-600/25 text-pink-200 border border-pink-400/40 cursor-pointer">
                         <i class="fa-solid fa-photo-film mr-1"></i> ১৬ আইডি পোস্ট ম্যানেজার
                     </button>
-                    <button type="button" onclick="switchAdminTab('moderation')" id="tabBtn-moderation" class="w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-red-500/20 to-amber-600/20 text-amber-100 border border-amber-400/30 cursor-pointer flex items-center justify-center gap-1.5"><i class="fa-solid fa-robot text-pink-300"></i> <span>AI নিরাপত্তা ও অটো-অ্যালার্ট</span> <span id="tabModAlertCount" class="hidden px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[10px] font-extrabold animate-pulse">0</span></button>
                     <button type="button" onclick="switchAdminTab('customizer')" id="tabBtn-customizer" class="w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-cyan-500/20 to-indigo-600/20 text-cyan-100 border border-cyan-400/30 cursor-pointer"><i class="fa-solid fa-sliders mr-1"></i> অ্যাপ ডিজাইন, মিডিয়া ও ক্যামেরা কাস্টমাইজার</button>
-                    <button type="button" onclick="switchAdminTab('aibuilder')" id="tabBtn-aibuilder" class="w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-fuchsia-500/25 via-purple-600/25 to-cyan-500/25 text-fuchsia-100 border border-fuchsia-400/40 cursor-pointer flex items-center justify-between">
-                        <span><i class="fa-solid fa-wand-magic-sparkles text-fuchsia-300 mr-1.5"></i> AI কোড ও অ্যাপ আপডেটার</span>
-                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-fuchsia-500/30 text-fuchsia-100 border border-fuchsia-300/30">LIVE AI</span>
+                    <button type="button" onclick="switchAdminTab('appAi')" id="tabBtn-appAi" class="w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-fuchsia-500/25 via-pink-500/20 to-amber-500/20 text-fuchsia-100 border border-fuchsia-400/40 cursor-pointer flex items-center justify-between">
+                        <span><i class="fa-solid fa-wand-magic-sparkles text-amber-300 mr-1.5"></i> অ্যাপ প্রিমিয়াম আপডেটার AI</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/30">APP AI</span>
+                    </button>
+                    <button type="button" onclick="switchAdminTab('panelAi')" id="tabBtn-panelAi" class="w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-cyan-500/25 via-indigo-500/25 to-purple-500/25 text-cyan-100 border border-cyan-400/40 cursor-pointer flex items-center justify-between">
+                        <span><i class="fa-solid fa-robot text-cyan-300 mr-1.5"></i> এডমিন প্যানেল ফিচার বিল্ডার AI</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-cyan-400/25 text-cyan-200 border border-cyan-300/30">ADMIN AI</span>
                     </button>
                 </div>
 
@@ -1288,7 +1300,7 @@
                     <div class="bg-white/5 border border-pink-400/25 rounded-2xl p-3.5 space-y-3">
                         <h3 class="text-sm font-bold text-pink-300"><i class="fa-solid fa-bullhorn mr-1"></i> নোটিশ ও ব্যানার পাঠান</h3>
                         <label class="block text-[10px] text-purple-200">কাকে পাঠাবেন</label>
-                        <select id="adminNoticeAudience" onchange="document.getElementById('adminNoticeTarget').classList.toggle('hidden',this.value!=='user')" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all">সব ইউজারকে</option><option value="user">নির্দিষ্ট A userকে</option></select>
+                        <select id="adminNoticeAudience" onchange="document.getElementById('adminNoticeTarget').classList.toggle('hidden',this.value!=='user')" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all">সব ইউজারকে</option><option value="user">নির্দিষ্ট ইউজারকে</option></select>
                         <input id="adminNoticeTarget" placeholder="নির্দিষ্ট ইউজারের নাম বা User ID" class="hidden w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
                         <div class="grid grid-cols-2 gap-2"><select id="adminNoticeType" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="notice">ইন-অ্যাপ নোটিশ</option><option value="banner">ব্যানার নোটিশ</option></select><select id="adminNoticeSeverity" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="info">সাধারণ</option><option value="warning">সতর্কবার্তা</option></select></div>
                         <textarea id="adminNoticeMessage" rows="3" maxlength="1000" placeholder="যেমন: দয়া করে আপনার এই পোস্টটি রিমুভ করুন।" class="w-full bg-slate-900 border border-white/15 rounded-xl p-3 text-xs text-white"></textarea>
@@ -1405,54 +1417,6 @@
                     </div>
                 </div>
 
-                <!-- TAB 8: MODERATION -->
-                <div id="adminTab-moderation" class="hidden flex-1 p-3 space-y-3 overflow-y-auto">
-                    <div class="rounded-2xl bg-gradient-to-r from-red-600/20 to-amber-600/15 border border-red-400/40 p-3 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-sm font-bold text-amber-200"><i class="fa-solid fa-robot mr-1 text-pink-400"></i> AI অটো-মডারেশন ও অ্যালার্ট সিস্টেম</h3>
-                            <span id="aiLiveStatusPill" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold">● AI মনিটর চালু</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <label class="flex items-center gap-2 bg-black/30 border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-white cursor-pointer">
-                                <input type="checkbox" id="aiAutoScanToggle" checked onchange="saveAiModerationConfig()" class="accent-pink-500">
-                                <span>অটো AI স্ক্যান চালু</span>
-                            </label>
-                            <label class="flex items-center gap-2 bg-black/30 border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-white cursor-pointer">
-                                <input type="checkbox" id="aiAutoHideFlaggedToggle" onchange="saveAiModerationConfig()" class="accent-red-500">
-                                <span>সন্দেহজনক পোস্ট অটো-হাইড</span>
-                            </label>
-                        </div>
-                        <details class="bg-black/25 border border-white/10 rounded-xl p-2 text-[10px] text-white/75">
-                            <summary class="cursor-pointer font-semibold text-cyan-200"><i class="fa-solid fa-plug mr-1"></i> অ্যাডভান্সড AI Vision API সেটিংস (ঐচ্ছিক)</summary>
-                            <div class="mt-2 space-y-1.5">
-                                <div class="flex gap-1.5">
-                                    <input id="aiExternalEndpointInput" type="url" placeholder="https://your-ai-api.example.com/moderate" class="flex-1 bg-slate-900 border border-white/15 rounded-lg px-2 py-1.5 text-[10px] text-white">
-                                    <button type="button" onclick="saveAiModerationConfig()" class="px-2.5 py-1 rounded-lg bg-cyan-500/25 text-cyan-100 font-bold">সেভ</button>
-                                </div>
-                            </div>
-                        </details>
-                    </div>
-
-                    <div class="rounded-2xl bg-rose-950/40 border border-rose-500/40 p-3 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold text-rose-200 flex items-center gap-1.5">
-                                <i class="fa-solid fa-bell text-rose-400 animate-bounce"></i>
-                                <span>AI অটো-রিপোর্ট ইনবক্স (<span id="aiAlertsCountBadge">0</span>)</span>
-                            </h4>
-                            <button type="button" onclick="clearAllAiAlerts()" class="text-[10px] px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/75">সব ক্লিয়ার</button>
-                        </div>
-                        <div id="aiAutoAlertsList" class="space-y-2 max-h-72 overflow-y-auto">
-                            <p class="text-[11px] text-white/45 text-center py-3">এখনো কোনো আপত্তিকর পোস্ট বা ভিডিওর AI রিপোর্ট আসেনি।</p>
-                        </div>
-                    </div>
-
-                    <div class="rounded-2xl bg-white/5 border border-white/10 p-3 space-y-2">
-                        <h4 class="text-xs font-bold text-amber-200"><i class="fa-solid fa-layer-group mr-1"></i> সব ইউজারের পোস্ট ও AI স্ক্যান স্ট্যাটাস</h4>
-                        <div class="flex gap-2"><input id="adminModerationSearch" oninput="renderAdminModerationPosts()" placeholder="ইউজার/পোস্ট খুঁজুন..." class="min-w-0 flex-1 bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><select id="adminModerationFilter" onchange="renderAdminModerationPosts()" class="bg-slate-900 border border-white/15 rounded-xl px-2 text-xs text-white"><option value="all">সব পোস্ট</option><option value="flagged">সতর্কতা (AI Flagged)</option><option value="text">লেখা</option><option value="image">ছবি</option><option value="video">ভিডিও</option></select><button onclick="loadAdminModerationPosts()" class="px-3 rounded-xl bg-pink-500/25 text-xs">রিফ্রেশ</button></div>
-                        <div id="adminModerationSummary" class="text-[10px] text-amber-100/80">পোস্ট লোড হয়নি।</div>
-                    </div>
-                    <div id="adminModerationPosts" class="space-y-2"><p class="text-xs text-white/50 text-center py-6">অ্যাডমিন ট্যাব খুলে রিফ্রেশ করুন।</p></div>
-                </div>
 
                 <!-- TAB 9: CUSTOMIZER -->
                 <div id="adminTab-customizer" class="hidden flex-1 p-4 space-y-3 overflow-y-auto">
@@ -1462,82 +1426,119 @@
                     <div class="rounded-2xl border border-amber-400/25 bg-white/5 p-3 space-y-3"><h3 class="text-sm font-bold text-amber-200">ক্যামেরা ইফেক্ট ম্যানেজার</h3><input id="cameraEffectName" maxlength="30" placeholder="ইফেক্টের নাম" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><select id="cameraEffectFilter" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="none">Normal</option><option value="grayscale(1)">Black &amp; White</option><option value="sepia(.65) saturate(1.3)">Vintage</option><option value="brightness(1.12) saturate(1.25) contrast(1.04)">Glow</option><option value="contrast(1.2) saturate(1.5)">Vivid</option><option value="hue-rotate(35deg) saturate(1.2)">Dream</option><option value="blur(1px) brightness(1.08)">Soft</option></select><button type="button" onclick="addCameraEffect()" class="w-full py-2 rounded-xl bg-amber-500/20 border border-amber-400/30 text-xs font-bold">ইফেক্ট যোগ করুন</button><div id="cameraEffectList" class="space-y-2"></div></div>
                 </div>
 
-                <!-- TAB 10: AI CODE & LIVE APP UPDATER -->
-                <div id="adminTab-aibuilder" class="hidden flex-1 p-4 space-y-3 overflow-y-auto">
-                    <div class="rounded-2xl border border-fuchsia-400/35 bg-gradient-to-br from-fuchsia-950/50 via-slate-900 to-indigo-950/50 p-3.5 space-y-3 shadow-lg">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-sm font-bold text-fuchsia-200 flex items-center gap-1.5">
-                                <i class="fa-solid fa-wand-magic-sparkles text-fuchsia-400"></i>
-                                <span>AI HTML কোড অ্যাপ আপডেটার</span>
+                <!-- TAB 10: AI #1 — APP PREMIUM DESIGN & LIVE UPDATER AI -->
+                <div id="adminTab-appAi" class="hidden flex-1 p-4 space-y-3 overflow-y-auto">
+                    <div class="rounded-2xl border border-amber-400/35 bg-gradient-to-br from-fuchsia-950/60 via-slate-900 to-amber-950/30 p-3.5 space-y-2.5 shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-extrabold text-amber-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-crown text-amber-400"></i> অ্যাপ প্রিমিয়াম ডিজাইন ও আপডেট AI
                             </h3>
-                            <span id="aiBuilderActiveCountBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold">০টি কোড সক্রিয়</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">Live Sync</span>
                         </div>
                         <p class="text-[11px] text-white/75 leading-relaxed">
-                            এখানে যেকোনো <strong>HTML, CSS (&lt;style&gt;) বা JavaScript (&lt;script&gt;)</strong> কোড পেস্ট করুন বা HTML ফাইল আপলোড করুন। অ্যাপের আগের কোনো কোড বা ফিচার না মুছে সরাসরি অ্যাপটি আপডেট হয়ে যাবে।
+                            অ্যাপের যেকোনো ডিজাইন, প্রিমিয়াম থিম, গ্লাস ইফেক্ট, টাইটেল, ব্যানার, নোটিস, পেমেন্ট নম্বর বা প্যাকেজ রেট পরিবর্তন করতে বাংলায় বা ইংরেজিতে লিখুন—AI সাথে সাথে সব ইউজারের অ্যাপে লাইভ আপডেট করে দেবে।
                         </p>
 
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[10px] text-purple-200 mb-1">আপডেটের নাম / শিরোনাম</label>
-                                <input id="aiCodeTitleInput" type="text" maxlength="60" placeholder="যেমন: নতুন অফার ব্যানার বা বাটন" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-fuchsia-400">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-purple-200 mb-1">কোথায় যুক্ত হবে</label>
-                                <select id="aiCodeTargetZone" class="w-full bg-slate-900 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-fuchsia-400">
-                                    <option value="floating">অ্যাপের ভাসমান / গ্লোবাল ওভারলে ও স্ক্রিপ্ট</option>
-                                    <option value="home">হোম স্ক্রিন (Home)</option>
-                                    <option value="feed">পোস্ট ফিড (Feed)</option>
-                                    <option value="media">মিডিয়া গ্যালারি (Media)</option>
-                                    <option value="video">ভিডিও ফিড (Video)</option>
-                                    <option value="inbox">ইনবক্স (Inbox)</option>
-                                    <option value="profile">প্রোফাইল (Profile)</option>
-                                    <option value="header">টপ হেডার ব্যানার</option>
-                                </select>
+                        <!-- One-Click Premium Presets -->
+                        <div class="space-y-1.5">
+                            <span class="text-[10px] font-bold text-amber-300 block">✨ এক ক্লিকে প্রিমিয়াম লুক দিন:</span>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="runAppUpdaterAiPrompt('অ্যাপটিকে Royal Gold ও Luxury Dark প্রিমিয়াম থিমে সাজাও এবং ব্যানার গ্লো আরও সুন্দর করো')" class="p-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-[10px] font-bold text-amber-100 text-left cursor-pointer">
+                                    👑 Royal Gold Luxury
+                                </button>
+                                <button type="button" onclick="runAppUpdaterAiPrompt('অ্যাপটিকে Cyber Neon Pink ও Ultra Glass প্রিমিয়াম ডিজাইনে রূপান্তর করো')" class="p-2 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/30 text-[10px] font-bold text-pink-100 text-left cursor-pointer">
+                                    💎 Neon Pink Ultra Glass
+                                </button>
+                                <button type="button" onclick="runAppUpdaterAiPrompt('অ্যাপটিকে Emerald Diamond VIP প্রিমিয়াম কালার ও স্মুথ এনিমেশন দাও')" class="p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[10px] font-bold text-emerald-100 text-left cursor-pointer">
+                                    💚 Emerald Diamond VIP
+                                </button>
+                                <button type="button" onclick="runAppUpdaterAiPrompt('অ্যাপের ডিফল্ট প্রিমিয়াম ডিজাইন ফিরিয়ে আনো')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-bold text-white/85 text-left cursor-pointer">
+                                    🔄 ডিফল্ট প্রিমিয়াম রিসেট
+                                </button>
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between gap-2">
-                            <label for="aiCodeHtmlFileInput" class="flex-1 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-dashed border-fuchsia-400/50 text-[11px] text-fuchsia-200 flex items-center justify-center gap-1.5 cursor-pointer transition">
-                                <i class="fa-solid fa-file-code"></i>
-                                <span>.html / .txt ফাইল থেকে কোড লোড করুন</span>
-                            </label>
-                            <input id="aiCodeHtmlFileInput" type="file" accept=".html,.htm,.txt,.css,.js,text/html,text/plain" class="hidden" onchange="loadAiHtmlFileToEditor(event)">
-                        </div>
-
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="text-[10px] text-purple-200">HTML / CSS / JS কোড লিখুন বা পেস্ট করুন:</label>
-                                <button type="button" onclick="insertAiSampleSnippet()" class="text-[10px] text-cyan-300 hover:underline cursor-pointer">+ নমুনা কোড দিন</button>
+                        <!-- Optional OpenAI / Gemini API Key for Full Custom Code/Design Generation -->
+                        <details class="rounded-xl bg-black/35 border border-white/10 p-2.5 text-[11px]">
+                            <summary class="cursor-pointer font-semibold text-pink-200">⚙️ অ্যাডভান্সড AI API Key (ঐচ্ছিক — আরও গভীর কাস্টম আপডেটের জন্য)</summary>
+                            <div class="mt-2 space-y-2">
+                                <input id="appAiApiKeyInput" type="password" placeholder="Gemini বা OpenAI API Key (খালি রাখলেও বিল্ট-ইন AI কাজ করবে)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                                <button type="button" onclick="saveAiEngineKeys()" class="px-3 py-1.5 rounded-lg bg-pink-500/30 text-pink-100 text-[10px] font-bold cursor-pointer">API Key সেভ করুন</button>
                             </div>
-                            <textarea id="aiCodeEditorInput" rows="7" placeholder="<!-- এখানে আপনার HTML, <style> বা <script> কোড পেস্ট করুন -->" class="w-full bg-slate-950 border border-fuchsia-400/30 rounded-xl p-3 text-xs font-mono text-emerald-300 placeholder-white/35 focus:outline-none focus:border-fuchsia-400 leading-relaxed"></textarea>
+                        </details>
+
+                        <!-- AI Chat & Command Box -->
+                        <div id="appAiChatLog" class="max-h-56 overflow-y-auto space-y-2 rounded-xl bg-black/40 border border-white/10 p-2.5 text-xs">
+                            <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/25 text-amber-100">
+                                🤖 <b>App Premium AI:</b> বলুন অ্যাপের কোন অংশটি আপডেট বা প্রিমিয়াম করতে চান? যেমন: <i>"অ্যাপের নাম ENDRZO VIP করো"</i>, <i>"নোটিস দাও: আজ ২০% ডিসকাউন্ট চলছে"</i>, <i>"bKash নম্বর 01700000000 করো"</i>, অথবা <i>"সম্পূর্ণ অ্যাপটিকে গোল্ডেন প্রিমিয়াম লুক দাও"</i>।
+                            </div>
                         </div>
 
-                        <input type="hidden" id="aiCodeEditId" value="">
-                        <div class="flex gap-2">
-                            <button type="button" onclick="applyAiHtmlCodeUpdate()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-xs font-bold text-white shadow-lg cursor-pointer flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-bolt"></i>
-                                <span id="aiCodeApplyBtnLabel">কোড অ্যাপে যুক্ত ও আপডেট করুন</span>
+                        <form onsubmit="handleAppAiCommand(event)" class="flex gap-2">
+                            <input id="appAiCommandInput" type="text" placeholder="অ্যাপে কী আপডেট বা সুন্দর করতে চান লিখুন..." class="flex-1 min-w-0 bg-slate-950 border border-amber-400/35 rounded-xl px-3 py-2.5 text-xs text-white placeholder-white/40 focus:outline-none focus:border-amber-300">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-pink-500 to-purple-600 text-xs font-extrabold text-white shadow-lg cursor-pointer shrink-0">
+                                আপডেট করুন
                             </button>
-                            <button type="button" onclick="resetAiCodeEditor()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white cursor-pointer">
-                                রিসেট
-                            </button>
-                        </div>
-                        <p id="aiCodeStatusMsg" class="text-[11px] text-fuchsia-200 min-h-[1rem]"></p>
+                        </form>
                     </div>
+                </div>
 
-                    <div class="rounded-2xl border border-white/15 bg-white/5 p-3.5 space-y-2.5">
+                <!-- TAB 11: AI #2 — ADMIN PANEL FEATURE BUILDER AI -->
+                <div id="adminTab-panelAi" class="hidden flex-1 p-4 space-y-3 overflow-y-auto">
+                    <div class="rounded-2xl border border-cyan-400/35 bg-gradient-to-br from-cyan-950/60 via-slate-900 to-indigo-950/50 p-3.5 space-y-2.5 shadow-xl">
                         <div class="flex items-center justify-between">
-                            <h4 class="text-xs font-bold text-amber-300"><i class="fa-solid fa-layer-group mr-1"></i> যুক্ত করা AI HTML কোডসমূহ</h4>
-                            <button type="button" onclick="downloadCurrentAppHtml()" class="text-[10px] px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-bold cursor-pointer">
-                                <i class="fa-solid fa-download mr-1"></i> আপডেটেড HTML সেভ
-                            </button>
+                            <h3 class="text-sm font-extrabold text-cyan-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-microchip text-cyan-300"></i> এডমিন প্যানেল আপডেটার ও ফিচার বিল্ডার AI
+                            </h3>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 font-bold">Auto-Builder</span>
                         </div>
-                        <p class="text-[10px] text-white/55">যেকোনো কোড চালু/বন্ধ, এডিট বা মুছে ফেলতে পারবেন। আগের মূল অ্যাপের কোনো কোড ক্ষতিগ্রস্ত হবে না।</p>
-                        <div id="aiCodeModulesList" class="space-y-2">
-                            <p class="text-center text-xs text-white/40 py-4">এখনো কোনো কাস্টম AI HTML কোড যুক্ত করা হয়নি।</p>
+                        <p class="text-[11px] text-white/75 leading-relaxed">
+                            এডমিন প্যানেলে নতুন কোনো ফিচার, টুল, ফর্ম, কাউন্টার, নোটপ্যাড, ক্যালকুলেটর, কুইক অ্যাকশন বা কাস্টম মডিউল যোগ করতে বলুন—এই AI সাথে সাথে এডমিন প্যানেলে ফিচারটি তৈরি করে স্থায়ীভাবে সেভ করে দেবে।
+                        </p>
+
+                        <!-- Quick Feature Suggestions -->
+                        <div class="space-y-1.5">
+                            <span class="text-[10px] font-bold text-cyan-300 block">⚡ এক ক্লিকে নতুন এডমিন ফিচার যোগ করুন:</span>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="runPanelBuilderAiPrompt('এডমিন প্যানেলে দৈনিক আয় ও পেমেন্ট হিসাব রাখার ক্যালকুলেটর যোগ করো')" class="p-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-[10px] font-bold text-cyan-100 text-left cursor-pointer">
+                                    💰 দৈনিক আয় ক্যালকুলেটর
+                                </button>
+                                <button type="button" onclick="runPanelBuilderAiPrompt('এডমিন প্যানেলে VIP কাস্টমার তালিকা ও নোট ম্যানেজার যোগ করো')" class="p-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-[10px] font-bold text-indigo-100 text-left cursor-pointer">
+                                    ⭐ VIP কাস্টমার ট্র্যাকার
+                                </button>
+                                <button type="button" onclick="runPanelBuilderAiPrompt('এডমিন প্যানেলে অটো অফার ও ডিসকাউন্ট জেনারেটর ফিচার যোগ করো')" class="p-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-[10px] font-bold text-purple-100 text-left cursor-pointer">
+                                    🎁 অফার জেনারেটর টুল
+                                </button>
+                                <button type="button" onclick="runPanelBuilderAiPrompt('এডমিন প্যানেলে জরুরি এডমিন চেকলিস্ট ও টাস্ক ম্যানেজার যোগ করো')" class="p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[10px] font-bold text-emerald-100 text-left cursor-pointer">
+                                    ✅ এডমিন টাস্ক চেকলিস্ট
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="panelAiChatLog" class="max-h-52 overflow-y-auto space-y-2 rounded-xl bg-black/40 border border-white/10 p-2.5 text-xs">
+                            <div class="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-400/25 text-cyan-100">
+                                🛠️ <b>Admin Panel AI:</b> এডমিন প্যানেলে কী নতুন ফিচার যোগ বা আপডেট করতে চান লিখুন। তৈরি হওয়া প্রতিটি ফিচার নিচে স্থায়ীভাবে যুক্ত থাকবে এবং রিলোড করলেও মুছবে না।
+                            </div>
+                        </div>
+
+                        <form onsubmit="handlePanelAiCommand(event)" class="flex gap-2">
+                            <input id="panelAiCommandInput" type="text" placeholder="এডমিন প্যানেলে কী ফিচার যোগ করতে চান লিখুন..." class="flex-1 min-w-0 bg-slate-950 border border-cyan-400/35 rounded-xl px-3 py-2.5 text-xs text-white placeholder-white/40 focus:outline-none focus:border-cyan-300">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-xs font-extrabold text-white shadow-lg cursor-pointer shrink-0">
+                                ফিচার যোগ করুন
+                            </button>
+                        </form>
+
+                        <!-- Dynamically AI-Generated Admin Panel Features Render Here -->
+                        <div class="pt-2 border-t border-white/10 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-cyan-200"><i class="fa-solid fa-layer-group mr-1"></i> AI-নির্মিত এডমিন ফিচারসমূহ</span>
+                                <span id="aiBuiltFeaturesCount" class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/75">০টি ফিচার</span>
+                            </div>
+                            <div id="aiGeneratedAdminFeaturesHost" class="space-y-2.5"></div>
                         </div>
                     </div>
                 </div>
+
             </div>
         </section>
 
@@ -1700,7 +1701,6 @@
         const LOCAL_SETTINGS_KEY = 'nabila_admin_settings_v1';
         const LOCAL_SOCIAL_POSTS_KEY = 'nabila_user_social_posts_v1';
         const LOCAL_DIRECT_CHATS_KEY = 'nabila_direct_chats_v1';
-        const LOCAL_AI_ALERTS_KEY = 'nabila_ai_auto_alerts_v1';
         const DEVICE_ID_KEY = 'nabila_device_id_v1';
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -1982,7 +1982,7 @@
             const phone = document.getElementById('directoryItemPhone').value.trim();
             const url = document.getElementById('directoryItemUrl').value.trim();
             const action = document.getElementById('directoryItemAction').value;
-            if (!name) { showToast('অ্যাপ বা প্রোফাইলের Enter your display name.', 'fa-circle-info'); return; }
+            if (!name) { showToast('অ্যাপ বা প্রোফাইলের নাম লিখুন।', 'fa-circle-info'); return; }
             if (type === 'app' && action === 'external' && !url && !phone) { showToast('বাইরের অ্যাপের লিংক অথবা ফোন নম্বর দিন।', 'fa-link'); return; }
             if (image && !/^(https?:\/\/|data:image\/)/i.test(image)) { showToast('সঠিক ছবির URL বা আপলোড করা ছবি দিন।', 'fa-image'); return; }
             const item = { id, type, name, image, icon, phone, url, action, bg: 'from-pink-500 to-purple-600', shadow: 'shadow-pink-900/40' };
@@ -2396,7 +2396,7 @@
             const bio = (document.getElementById('adminManagedProfileBio')?.value || '').trim();
             const avatar = (document.getElementById('adminManagedProfileAvatar')?.value || '').trim();
             const cover = (document.getElementById('adminManagedProfileCover')?.value || '').trim();
-            if (!name) { showToast('প্রোফাইলের Enter your display name.', 'fa-user'); return; }
+            if (!name) { showToast('প্রোফাইলের নাম লিখুন।', 'fa-user'); return; }
             if ((avatar && !/^(https?:\/\/|data:image\/)/i.test(avatar)) || (cover && !/^(https?:\/\/|data:image\/)/i.test(cover))) { showToast('সঠিক ছবির URL দিন বা আপলোড করুন।', 'fa-image'); return; }
             if (id === 'owner') { adminSettings.branding = { ...(adminSettings.branding || {}), ownerProfileName: name, ownerBio: bio, ownerAvatarUrl: avatar, ownerCoverUrl: cover }; }
             else {
@@ -2416,7 +2416,7 @@
             await saveGlobalSettings(); renderExtraChatProfilesGrid(); renderAdminPostsList();
             if (activeSocialProfileIndex !== null) renderSocialProfileView(activeSocialProfileIndex);
             const st = document.getElementById('adminManagedProfileStatus'); if (st) st.textContent = 'প্রোফাইলের তথ্য সেভ হয়েছে।';
-            showToast('Profile updated.', 'fa-circle-check');
+            showToast('প্রোফাইল আপডেট হয়েছে।', 'fa-circle-check');
         };
 
         function populateAdminProfileSelect() {
@@ -2724,7 +2724,6 @@
                 branding: { logoUrl: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%2306b6d4%22/%3E%3Cstop offset=%22.52%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ec4899%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22%230b1024%22/%3E%3Crect x=%2218%22 y=%2218%22 width=%22476%22 height=%22476%22 rx=%22102%22 fill=%22none%22 stroke=%22url(%23g)%22 stroke-width=%2216%22/%3E%3Cpath d=%22M150 132h212v58H216v40h126v56H216v42h146v58H150z%22 fill=%22url(%23g)%22/%3E%3C/svg%3E', logoBnUrl: '', logoEnUrl: '', appTitleBn: 'ENDRZO', appTitleEn: 'ENDRZO', bannerTitleBn: 'ENDRZO', bannerTitleEn: 'ENDRZO', taglineBn: 'যোগাযোগ করুন • কথা বলুন • উপভোগ করুন', taglineEn: 'CONNECT • CHAT • ENJOY', loginMediaUrl: '', loginMediaType: '', registerMediaUrl: '', registerMediaType: '' },
                 directoryItems: extraChatProfiles.map((p, i) => ({ id: `legacy-profile-${i}`, type: 'profile', name: p.name, image: p.avatar || '', icon: '', phone: '', url: '', action: 'inbox', bg: p.bg, shadow: p.shadow })).concat([{id:'core-whatsapp',type:'app',name:'WhatsApp',image:'',icon:'fa-brands fa-whatsapp',phone:'8801954038547',url:'',action:'external'},{id:'core-facebook',type:'app',name:'Facebook',image:'',icon:'fa-brands fa-facebook-f',phone:'',url:'',action:'external'},{id:'core-instagram',type:'app',name:'Instagram',image:'',icon:'fa-brands fa-instagram',phone:'',url:'',action:'external'},{id:'core-imo',type:'app',name:'imo',image:'',icon:'fa-solid fa-comment-dots',phone:'',url:'',action:'external'}]),
                 hostProfilePosts: [],
-                aiModeration: { autoScan: true, autoHideFlagged: false, externalEndpoint: '' },
                 customizer: { customContent: [], navOrder: ['home','feed','media','video','inbox','profile'], navHidden: [], cameraEffects: [{id:'fx-normal',name:'Normal',filter:'none',active:true},{id:'fx-glow',name:'Glow',filter:'brightness(1.12) saturate(1.25) contrast(1.04)',active:true},{id:'fx-vintage',name:'Vintage',filter:'sepia(.65) saturate(1.3)',active:true}] }
             };
             try {
@@ -2756,7 +2755,6 @@
                     branding: parsed.branding && typeof parsed.branding === 'object' ? { ...fallback.branding, ...parsed.branding, logoUrl: fallback.branding.logoUrl, logoBnUrl: '', logoEnUrl: '', appTitleBn: 'ENDRZO', appTitleEn: 'ENDRZO', bannerTitleBn: 'ENDRZO', bannerTitleEn: 'ENDRZO' } : { ...fallback.branding },
                     directoryItems: Array.isArray(parsed.directoryItems) && parsed.directoryItems.length > 0 ? parsed.directoryItems : fallback.directoryItems,
                     hostProfilePosts: Array.isArray(parsed.hostProfilePosts) ? parsed.hostProfilePosts : [],
-                    aiModeration: parsed.aiModeration && typeof parsed.aiModeration === 'object' ? { autoScan: parsed.aiModeration.autoScan !== false, autoHideFlagged: Boolean(parsed.aiModeration.autoHideFlagged), externalEndpoint: parsed.aiModeration.externalEndpoint || '' } : { autoScan: true, autoHideFlagged: false, externalEndpoint: '' },
                     customizer: { customContent: Array.isArray(parsed.customizer?.customContent) ? parsed.customizer.customContent : [], navOrder: Array.isArray(parsed.customizer?.navOrder) ? parsed.customizer.navOrder : ['home','feed','media','video','inbox','profile'], navHidden: Array.isArray(parsed.customizer?.navHidden) ? parsed.customizer.navHidden : [], cameraEffects: Array.isArray(parsed.customizer?.cameraEffects) ? parsed.customizer.cameraEffects : fallback.customizer.cameraEffects }
                 };
             } catch (e) { return fallback; }
@@ -2793,9 +2791,7 @@
                         branding: adminSettings.branding || {},
                         directoryItems: Array.isArray(adminSettings.directoryItems) ? adminSettings.directoryItems : [],
                         hostProfilePosts: Array.isArray(adminSettings.hostProfilePosts) ? adminSettings.hostProfilePosts : [],
-                        aiModeration: adminSettings.aiModeration || { autoScan: true, autoHideFlagged: false, externalEndpoint: '' },
                         customizer: adminSettings.customizer || {},
-                        aiHtmlModules: Array.isArray(adminSettings.aiHtmlModules) ? adminSettings.aiHtmlModules : [],
                         updatedAt: Date.now()
                     }, { merge: true });
                 } catch (e) {
@@ -2813,6 +2809,7 @@
         }
 
         function applyGlobalSettingsUI() {
+            if (typeof applyAiPremiumAppOverrides === 'function') applyAiPremiumAppOverrides();
             const maxMbInp = document.getElementById('adminMaxUploadMbInput');
             if (maxMbInp && document.activeElement !== maxMbInp) maxMbInp.value = String(getMaxUploadMB());
             const maxMbBadge = document.getElementById('currentMaxUploadBadge');
@@ -2903,7 +2900,6 @@
             if (imoInp && document.activeElement !== imoInp) imoInp.value = (adminSettings.links && adminSettings.links.imo) || '';
 
             checkUserOrDeviceBlocked();
-            applyAllAiHtmlModules();
         }
 
         function checkUserOrDeviceBlocked() {
@@ -3066,7 +3062,7 @@
             const username=(document.getElementById('settingsUsername')?.value||'').trim().replace(/^@/,'').toLowerCase();
             const bio=(document.getElementById('settingsBio')?.value||'').trim();
             const website=(document.getElementById('settingsWebsite')?.value||'').trim();
-            if(!name){showToast('Please enter your display name.','fa-circle-exclamation');return;}
+            if(!name){showToast('দয়া করে আপনার নাম লিখুন।','fa-circle-exclamation');return;}
             if(username && !/^[a-z0-9._]{3,24}$/.test(username)){showToast('Username must be 3–24 characters and use only English letters, numbers, dots, or underscores.','fa-circle-exclamation');return;}
             if(website && !/^https?:\/\//i.test(website)){showToast('Website URL must start with https:// or http://.','fa-circle-exclamation');return;}
             Object.assign(userProfile,{name,username,bio,website});
@@ -3105,7 +3101,7 @@
         window.openAddBusinessForm=function(){document.getElementById('addBusinessPanel')?.classList.remove('hidden');document.getElementById('addAccountPanel')?.classList.add('hidden');};
         window.saveBusinessDraft=async function(){const name=document.getElementById('businessNameInput').value.trim(),website=document.getElementById('businessWebsiteInput').value.trim(),about=document.getElementById('businessAboutInput').value.trim();if(!name){showToast('বিজনেসের Enter your display name.','fa-circle-exclamation');return;}userProfile.business={name,website,about};persistUserProfile(userProfile);if(db&&currentUser?.uid){try{await setDoc(doc(db,'artifacts',appId,'public','data','social_profiles',currentUser.uid),{business:userProfile.business,updatedAt:Date.now()},{merge:true});}catch(e){console.warn(e);}}showToast('Business details saved.','fa-circle-check');};
         window.showIncomingFriendRequests=async function(){const box=document.getElementById('friendRequestsResults');if(!box)return;box.innerHTML='<p class="text-white/60">Loading requests…</p>';if(!db||!currentUser?.uid){box.textContent='Firebase connection is required to view requests.';return;}try{const requestsRef=collection(db,'artifacts',appId,'public','data','friend_requests');const q=query(requestsRef,where('toUid','==',currentUser.uid));const snap=await getDocs(q);box.innerHTML='';if(snap.empty){box.textContent='এখনো কোনো Friend Requests নেই।';return;}snap.forEach(d=>{const r=d.data(),el=document.createElement('div');el.className='rounded-lg bg-white/5 p-3';el.textContent=(r.fromName||r.senderName||'A user')+' — Friend Requests';box.appendChild(el);});const badge=document.getElementById('friendRequestBadge');if(badge)badge.textContent='('+snap.size+')';}catch(e){box.textContent='রিকোয়েস্ট লোড হয়নি। friend_requests কালেকশনের toUid ফিল্ড ও Firestore Rules যাচাই করতে হবে।';console.warn('Friend requests query:',e);}};
-        window.openEndrzoLogoutBanner=function(){const modal=document.getElementById('endrzoLogoutBanner');const status=document.getElementById('endrzoLogoutStatus');const btn=document.getElementById('endrzoConfirmLogoutBtn');if(status)status.textContent='';if(btn){btn.disabled=false;btn.textContent='Log Out';}modal?.classList.remove('hidden');};
+        window.openEndrzoLogoutBanner=function(){const modal=document.getElementById('endrzoLogoutBanner');const status=document.getElementById('endrzoLogoutStatus');const btn=document.getElementById('endrzoConfirmLogoutBtn');if(status)status.textContent='';if(btn){btn.disabled=false;btn.textContent='লগ আউট';}modal?.classList.remove('hidden');};
         window.closeEndrzoLogoutBanner=function(){document.getElementById('endrzoLogoutBanner')?.classList.add('hidden');};
         window.confirmEndrzoLogout=async function(){
             const btn=document.getElementById('endrzoConfirmLogoutBtn');
@@ -3134,11 +3130,11 @@
                     overlay.style.zIndex='10000';
                 }
                 if(typeof setAuthMode==='function') setAuthMode('login');
-                if(btn){btn.disabled=false;btn.textContent='Log Out';}
+                if(btn){btn.disabled=false;btn.textContent='লগ আউট';}
                 showToast('You have been logged out successfully.','fa-circle-check text-green-400');
             }catch(e){
                 localStorage.removeItem('ENDRZO_USER_LOGGED_OUT');
-                if(status) status.textContent=e?.message||'Could not log out. Please try again.';
+                if(status) status.textContent=e?.message||'লগ আউট করা যায়নি। আবার চেষ্টা করুন।';
                 if(btn){btn.disabled=false;btn.textContent='Try Again';}
             }
         };
@@ -3162,7 +3158,7 @@
             const newName = (document.getElementById('editProfileNameInput')?.value || '').trim();
             const newBio = (document.getElementById('editProfileBioInput')?.value || '').trim();
             if (!newName) {
-                showToast('আপনার Enter your display name.', 'fa-circle-exclamation text-amber-400');
+                showToast('আপনার নাম লিখুন।', 'fa-circle-exclamation text-amber-400');
                 return;
             }
             userProfile.name = newName;
@@ -3501,9 +3497,9 @@
             if (toggle) toggle.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
         };
 
-        window.switchAdminTab = function(tabName) {
+                window.switchAdminTab = function(tabName) {
             window.toggleAdminFeatureMenu(true);
-            const tabs = ['inbox', 'notice', 'rates', 'payment', 'block', 'security', 'branding', 'posts', 'moderation', 'customizer', 'aibuilder'];
+            const tabs = ['inbox', 'notice', 'rates', 'payment', 'block', 'security', 'branding', 'posts', 'customizer', 'appAi', 'panelAi'];
             tabs.forEach(t => {
                 const panel = document.getElementById(`adminTab-${t}`);
                 const btn = document.getElementById(`tabBtn-${t}`);
@@ -3512,13 +3508,11 @@
                     if (t === tabName) {
                         btn.className = "w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-semibold bg-pink-500/30 text-pink-200 border border-pink-400/40 cursor-pointer";
                         if (t === 'posts') btn.className = "w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-pink-500/35 text-white border border-pink-400/60 cursor-pointer";
-                        if (t === 'moderation' || t === 'customizer' || t === 'aibuilder') btn.className = "w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-pink-500/35 text-white border border-pink-400/60 cursor-pointer";
+                        if (t === 'customizer') btn.className = "w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-pink-500/35 text-white border border-pink-400/60 cursor-pointer";
                     } else {
                         btn.className = "w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-semibold bg-white/5 text-white/70 border border-white/10 cursor-pointer";
                         if (t === 'posts') btn.className = "w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-pink-500/20 to-purple-600/20 text-pink-200 border border-pink-400/35 cursor-pointer";
-                        if (t === 'moderation') btn.className = "w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-red-500/20 to-amber-600/20 text-amber-100 border border-amber-400/30 cursor-pointer";
                         if (t === 'customizer') btn.className = "w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-cyan-500/20 to-indigo-600/20 text-cyan-100 border border-cyan-400/30 cursor-pointer";
-                        if (t === 'aibuilder') btn.className = "w-full text-left py-2.5 px-3 rounded-lg text-[11px] font-bold bg-gradient-to-r from-fuchsia-500/25 via-purple-600/25 to-cyan-500/25 text-fuchsia-100 border border-fuchsia-400/40 cursor-pointer flex items-center justify-between";
                     }
                 }
             });
@@ -3527,15 +3521,8 @@
                 renderAdminPostsList();
                 populateAdminManagedProfileSelect();
             }
-            if (tabName === 'moderation') {
-                renderAiAlertsInbox();
-                loadAdminModerationPosts();
-            }
             if (tabName === 'customizer') {
                 renderAdminCustomizerLists();
-            }
-            if (tabName === 'aibuilder') {
-                renderAiCodeModulesList();
             }
         };
 
@@ -4214,17 +4201,10 @@
                 }
             }
 
-            const aiAnalysis = await analyzePostWithAI({
-                text,
-                mediaType,
-                mediaUrl,
-                fileName: picked?.file?.name || ''
-            });
 
             const now = new Date();
             const timeText = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
             const postId = 'upost-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-            const isAutoHidden = Boolean(adminSettings.aiModeration?.autoHideFlagged && aiAnalysis.flagged);
             const postObj = {
                 id: postId,
                 authorUid: currentUser.uid,
@@ -4237,17 +4217,10 @@
                 createdAt: Date.now(),
                 likes: {},
                 comments: [],
-                aiCategory: aiAnalysis.category,
-                aiSummary: aiAnalysis.summary,
-                aiSeverity: aiAnalysis.severity,
-                aiFlagged: aiAnalysis.flagged,
-                aiReasons: aiAnalysis.reasons,
-                hiddenByAdmin: isAutoHidden
             };
 
             userSocialPosts.unshift(postObj);
             persistUserSocialPosts();
-            await recordAiPostReportToAdmin(postObj, aiAnalysis);
 
             if (textEl) textEl.value = '';
             if (isVideoTab) clearVideoComposerMedia();
@@ -5363,593 +5336,6 @@
                 showToast('নোটিফিকেশন পারমিশন দেওয়া হয়নি।', 'fa-bell-slash text-red-400');
             }
         };
-        let aiAutoAlerts = (() => {
-            try {
-                const raw = localStorage.getItem(LOCAL_AI_ALERTS_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) { return []; }
-        })();
-
-        function persistAiAutoAlerts() {
-            try { localStorage.setItem(LOCAL_AI_ALERTS_KEY, JSON.stringify(aiAutoAlerts)); } catch (e) {}
-            updateAiAlertBadges();
-        }
-
-        function updateAiAlertBadges() {
-            const unreadCount = aiAutoAlerts.filter(a => !a.reviewed).length;
-            const tabBadge = document.getElementById('tabModAlertCount');
-            const inboxBadge = document.getElementById('aiAlertsCountBadge');
-            if (tabBadge) {
-                tabBadge.textContent = String(unreadCount || aiAutoAlerts.length);
-                tabBadge.classList.toggle('hidden', aiAutoAlerts.length === 0);
-            }
-            if (inboxBadge) {
-                inboxBadge.textContent = String(aiAutoAlerts.length);
-            }
-        }
-
-        async function analyzePostWithAI({ text = '', mediaType = 'text', mediaUrl = '', fileName = '' }) {
-            const lowerText = `${text} ${fileName}`.toLowerCase();
-            const reasons = [];
-            let severity = 'safe'; // safe | medium | high
-            let flagged = false;
-
-            // 1. Detect Post Category & Topic automatically
-            let category = 'সাধারণ স্ট্যাটাস ও অনুভূতি';
-            if (mediaType === 'video') {
-                category = 'ভিডিও / রিলস কনটেন্ট';
-            } else if (mediaType === 'image') {
-                category = 'ছবি / ফটোগ্রাফি পোস্ট';
-            }
-
-            if (/(গান|song|music|গজল|নাচ|dance|entertainment|কমেডি|funny|মজার)/i.test(lowerText)) {
-                category = 'বিনোদন, গান ও মিউজিক';
-            } else if (/(বিক্রি|দাম|টাকা|অফার|bkash|nagad|পেমেন্ট|প্যাকেজ|সার্ভিস|order|buy|sell|প্রমোশন|promo)/i.test(lowerText)) {
-                category = 'ব্যবসায়িক / পেমেন্ট ও অফার সংক্রান্ত';
-            } else if (/(সাহায্য|সমস্যা|অভিযোগ|রিপোর্ট|help|support|bug|হ্যাক|প্রতারণা)/i.test(lowerText)) {
-                category = 'সাপোর্ট ও অভিযোগ সংক্রান্ত';
-            } else if (/(ভালোবাসা|বন্ধুত্ব|love|friend|গল্প|কবিতা|শায়েরি|রোমান্টিক)/i.test(lowerText)) {
-                category = 'বন্ধুত্ব, গল্প ও আবেগীয় পোস্ট';
-            }
-
-            // 2. Safety & Policy Risk Detection
-            const highRiskPatterns = /(18\+|xxx|porn|nude|sex|হত্য|খুন|বোমা|অস্ত্র|জুয়া|casino|betting|বাজি|হ্যাকিং|scam|প্রতারক|গালি|বাল|চোদ|মাগি)/i;
-            const mediumRiskPatterns = /(ফোন নাম্বার|whatsapp|imo|টেলিগ্রাম|telegram|লিংক|http|ইনবক্সে আসো|কল দাও|টাকা পাঠাও)/i;
-
-            if (highRiskPatterns.test(lowerText)) {
-                flagged = true;
-                severity = 'high';
-                reasons.push('আপত্তিকর শব্দ বা নীতিমালা-বহির্ভূত কনটেন্ট শনাক্ত হয়েছে');
-            } else if (mediumRiskPatterns.test(lowerText)) {
-                flagged = true;
-                severity = 'medium';
-                reasons.push('বাইরের যোগাযোগ লিংক বা লেনদেন সংক্রান্ত লেখা রয়েছে');
-            }
-
-            // 3. Lightweight Skin-Tone / Visual Heuristic for Image Posts
-            if (mediaType === 'image' && mediaUrl && mediaUrl.startsWith('data:image/')) {
-                try {
-                    const skinRatio = await estimateImageSkinToneRatio(mediaUrl);
-                    if (skinRatio > 0.58) {
-                        flagged = true;
-                        if (severity === 'safe') severity = 'medium';
-                        reasons.push(`ছবিতে অতিরিক্ত স্কিন-টোন (${Math.round(skinRatio * 100)}%) শনাক্ত হয়েছে — রিভিউ প্রয়োজন`);
-                    }
-                } catch (e) {}
-            }
-
-            // 4. Optional External AI Vision Endpoint if Admin configured one
-            const extEndpoint = (adminSettings.aiModeration?.externalEndpoint || '').trim();
-            if (extEndpoint) {
-                try {
-                    const res = await fetch(extEndpoint, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ text, mediaType, mediaUrl, fileName })
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data.category) category = String(data.category);
-                        if (data.flagged) {
-                            flagged = true;
-                            severity = data.severity || 'high';
-                            if (data.reason) reasons.push(String(data.reason));
-                        }
-                    }
-                } catch (e) {
-                    console.warn('External AI endpoint skipped:', e);
-                }
-            }
-
-            const mediaLabelBn = mediaType === 'video' ? 'ভিডিও পোস্ট' : mediaType === 'image' ? 'ছবির পোস্ট' : 'টেক্সট পোস্ট';
-            const snippet = text ? `“${text.slice(0, 75)}${text.length > 75 ? '…' : ''}”` : 'ক্যাপশনবিহীন মিডিয়া পোস্ট';
-            const summary = `AI বিশ্লেষণ: এটি একটি ${mediaLabelBn} (${category})। বিষয়বস্তু: ${snippet}। ${
-                flagged ? `⚠️ সতর্কতা: ${reasons.join('; ')}` : '✅ কনটেন্টটি স্বাভাবিক ও নিরাপদ মনে হচ্ছে।'
-            }`;
-
-            return { category, summary, severity, flagged, reasons };
-        }
-
-        function estimateImageSkinToneRatio(dataUrl) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    try {
-                        const c = document.createElement('canvas');
-                        c.width = 64;
-                        c.height = 64;
-                        const ctx = c.getContext('2d');
-                        ctx.drawImage(img, 0, 0, 64, 64);
-                        const data = ctx.getImageData(0, 0, 64, 64).data;
-                        let skinPixels = 0;
-                        const total = 64 * 64;
-                        for (let i = 0; i < data.length; i += 4) {
-                            const r = data[i], g = data[i + 1], b = data[i + 2];
-                            if (r > 95 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 15) {
-                                skinPixels++;
-                            }
-                        }
-                        resolve(skinPixels / total);
-                    } catch (e) { resolve(0); }
-                };
-                img.onerror = () => resolve(0);
-                img.src = dataUrl;
-            });
-        }
-
-        async function recordAiPostReportToAdmin(postObj, aiAnalysis) {
-            if (adminSettings.aiModeration && adminSettings.aiModeration.autoScan === false) return;
-            const alertId = 'aialert-' + postObj.id;
-            const alertEntry = {
-                id: alertId,
-                postId: postObj.id,
-                authorUid: postObj.authorUid,
-                authorName: postObj.authorName || 'অতিথি ইউজার',
-                authorAvatar: postObj.authorAvatar || presetAvatars[0].url,
-                mediaType: postObj.mediaType,
-                mediaUrl: postObj.mediaUrl || '',
-                text: postObj.text || '',
-                category: aiAnalysis.category,
-                summary: aiAnalysis.summary,
-                severity: aiAnalysis.severity,
-                flagged: aiAnalysis.flagged,
-                reasons: aiAnalysis.reasons || [],
-                timeText: postObj.timeText,
-                createdAt: postObj.createdAt || Date.now(),
-                reviewed: false
-            };
-
-            aiAutoAlerts = [alertEntry, ...aiAutoAlerts.filter(a => a.postId !== postObj.id)].slice(0, 100);
-            persistAiAutoAlerts();
-            renderAiAlertsInbox();
-
-            if (db) {
-                try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ai_post_reports', alertId), alertEntry);
-                } catch (e) {
-                    console.warn('AI report cloud sync skipped:', e);
-                }
-            }
-        }
-
-        function renderAiAlertsInbox() {
-            updateAiAlertBadges();
-            const listEl = document.getElementById('aiAutoAlertsList');
-            if (!listEl) return;
-
-            if (!aiAutoAlerts.length) {
-                listEl.innerHTML = `<p class="text-[11px] text-white/45 text-center py-3">এখনো কোনো ইউজার পোস্টের AI রিপোর্ট আসেনি।</p>`;
-                return;
-            }
-
-            listEl.innerHTML = aiAutoAlerts.map(a => {
-                const badgeClass = a.severity === 'high'
-                    ? 'bg-red-500/30 border-red-400/50 text-red-200'
-                    : a.flagged
-                        ? 'bg-amber-500/30 border-amber-400/50 text-amber-200'
-                        : 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200';
-                const statusLabel = a.severity === 'high' ? '🚨 উচ্চ ঝুঁকি' : a.flagged ? '⚠️ রিভিউ দরকার' : '✅ নিরাপদ পোস্ট';
-                const typeBadge = a.mediaType === 'video' ? '🎬 ভিডিও' : a.mediaType === 'image' ? '🖼️ ছবি' : '📝 লেখা';
-
-                return `
-                    <div class="p-3 rounded-xl bg-black/40 border ${a.flagged ? 'border-amber-400/45' : 'border-white/10'} space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <img src="${escapeAttr(a.authorAvatar || presetAvatars[0].url)}" onerror="this.src='https://placehold.co/80x80/311042/f472b6?text=U'" class="w-8 h-8 rounded-full object-cover border border-pink-400/40 shrink-0">
-                                <div class="min-w-0">
-                                    <div class="text-xs font-bold text-white truncate">${escapeHTML(a.authorName)} <span class="text-[10px] font-normal text-pink-200">(${typeBadge})</span></div>
-                                    <div class="text-[9px] text-white/50">${escapeHTML(a.timeText || '')} • ID: ${escapeHTML(a.authorUid || '')}</div>
-                                </div>
-                            </div>
-                            <span class="text-[9px] px-2 py-0.5 rounded-full border font-bold shrink-0 ${badgeClass}">${statusLabel}</span>
-                        </div>
-                        <div class="p-2 rounded-lg bg-white/5 border border-white/10 space-y-1">
-                            <div class="text-[10px] font-bold text-cyan-200"><i class="fa-solid fa-tag mr-1"></i>ধরন: ${escapeHTML(a.category || 'সাধারণ পোস্ট')}</div>
-                            <p class="text-[11px] text-white/90 leading-relaxed">${escapeHTML(a.summary || '')}</p>
-                        </div>
-                        ${a.mediaType === 'image' && a.mediaUrl ? `<img src="${escapeAttr(a.mediaUrl)}" class="max-h-32 rounded-lg object-cover border border-white/10">` : ''}
-                        ${a.mediaType === 'video' && a.mediaUrl ? `<video src="${escapeAttr(a.mediaUrl)}" controls playsinline class="max-h-32 rounded-lg bg-black border border-white/10"></video>` : ''}
-                        <div class="flex items-center justify-end gap-1.5 pt-1">
-                            <button type="button" onclick="markAiAlertReviewed('${escapeAttr(a.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-[10px] font-semibold cursor-pointer">
-                                ${a.reviewed ? '✓ চেকড' : 'ঠিক আছে'}
-                            </button>
-                            <button type="button" onclick="adminRemovePostFromAiReport('${escapeAttr(a.postId)}', '${escapeAttr(a.id)}')" class="px-2.5 py-1 rounded-lg bg-red-500/25 hover:bg-red-500/45 text-red-200 text-[10px] font-semibold cursor-pointer">
-                                <i class="fa-solid fa-trash mr-1"></i>পোস্ট মুছুন
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        window.markAiAlertReviewed = async function(alertId) {
-            const item = aiAutoAlerts.find(a => a.id === alertId);
-            if (item) item.reviewed = true;
-            persistAiAutoAlerts();
-            renderAiAlertsInbox();
-            if (db) {
-                try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ai_post_reports', alertId), { reviewed: true }, { merge: true });
-                } catch (e) {}
-            }
-        };
-
-        window.adminRemovePostFromAiReport = async function(postId, alertId) {
-            await deleteUserSocialPost(postId);
-            aiAutoAlerts = aiAutoAlerts.filter(a => a.id !== alertId && a.postId !== postId);
-            persistAiAutoAlerts();
-            renderAiAlertsInbox();
-            loadAdminModerationPosts();
-            if (db) {
-                try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ai_post_reports', alertId));
-                } catch (e) {}
-            }
-        };
-
-        window.renderAdminModerationPosts = function() {
-            const box = document.getElementById('adminModerationPosts');
-            const sum = document.getElementById('adminModerationSummary');
-            const search = (document.getElementById('adminModerationSearch')?.value || '').toLowerCase().trim();
-            const filter = document.getElementById('adminModerationFilter')?.value || 'all';
-
-            let posts = getAllCombinedCommunityPosts();
-            if (filter === 'flagged') posts = posts.filter(p => p.aiFlagged);
-            else if (filter !== 'all') posts = posts.filter(p => p.mediaType === filter);
-            if (search) {
-                posts = posts.filter(p => `${p.authorName} ${p.text} ${p.aiCategory || ''}`.toLowerCase().includes(search));
-            }
-
-            if (sum) sum.textContent = `মোট পোস্ট: ${posts.length}টি`;
-            if (box) {
-                box.innerHTML = posts.map(p => `
-                    <div class="p-3 rounded-xl bg-white/5 border ${p.aiFlagged ? 'border-amber-400/40' : 'border-white/10'} space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="text-xs font-bold text-white truncate">${escapeHTML(p.authorName)} • ${p.mediaType === 'video' ? '🎬 ভিডিও' : p.mediaType === 'image' ? '🖼️ ছবি' : '📝 লেখা'}</div>
-                                <div class="text-[10px] text-cyan-200 truncate">${escapeHTML(p.aiCategory || 'সাধারণ পোস্ট')}</div>
-                            </div>
-                            <button type="button" onclick="${p.isCreatorPost ? `deleteAdminProfilePost('${escapeAttr(p.id)}')` : `deleteUserSocialPost('${escapeAttr(p.id)}')`}; renderAdminModerationPosts();" class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-200 text-[10px] cursor-pointer shrink-0">মুছুন</button>
-                        </div>
-                        <div class="text-[11px] text-white/75 break-words">${escapeHTML(p.text || 'মিডিয়া পোস্ট')}</div>
-                        ${p.aiSummary ? `<div class="text-[10px] text-amber-100/80 bg-black/30 rounded-lg p-2">${escapeHTML(p.aiSummary)}</div>` : ''}
-                    </div>
-                `).join('') || '<p class="text-xs text-white/40 text-center py-4">কোনো পোস্ট নেই।</p>';
-            }
-        };
-
-        window.loadAdminModerationPosts = function() {
-            const scanToggle = document.getElementById('aiAutoScanToggle');
-            const hideToggle = document.getElementById('aiAutoHideFlaggedToggle');
-            const epInp = document.getElementById('aiExternalEndpointInput');
-            if (scanToggle) scanToggle.checked = adminSettings.aiModeration?.autoScan !== false;
-            if (hideToggle) hideToggle.checked = Boolean(adminSettings.aiModeration?.autoHideFlagged);
-            if (epInp && document.activeElement !== epInp) epInp.value = adminSettings.aiModeration?.externalEndpoint || '';
-            renderAiAlertsInbox();
-            window.renderAdminModerationPosts();
-        };
-
-        window.saveAiModerationConfig = async function() {
-            const autoScan = document.getElementById('aiAutoScanToggle')?.checked !== false;
-            const autoHideFlagged = Boolean(document.getElementById('aiAutoHideFlaggedToggle')?.checked);
-            const externalEndpoint = (document.getElementById('aiExternalEndpointInput')?.value || '').trim();
-            adminSettings.aiModeration = { autoScan, autoHideFlagged, externalEndpoint };
-            await saveGlobalSettings();
-            showToast('AI মডারেশন সেটিংস সেভ হয়েছে!', 'fa-robot text-pink-400');
-        };
-
-        window.clearAllAiAlerts = async function() {
-            const oldIds = aiAutoAlerts.map(a => a.id);
-            aiAutoAlerts = [];
-            persistAiAutoAlerts();
-            renderAiAlertsInbox();
-            showToast('সব AI রিপোর্ট ক্লিয়ার করা হয়েছে।', 'fa-check text-green-400');
-            if (db) {
-                for (const id of oldIds) {
-                    try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ai_post_reports', id)); } catch (e) {}
-                }
-            }
-        };
-        window.adminSearchUsers = function() {};
-        window.adminSendNotice = function() {};
-        window.adminLoadRegisteredUsers = function() {};
-
-        
-        // ==========================================
-        // AI HTML CODE & LIVE APP UPDATER (NON-DESTRUCTIVE)
-        // ==========================================
-        const LOCAL_AI_CODE_MODULES_KEY = 'endrzo_ai_html_modules_v1';
-
-        function getAiHtmlModules() {
-            if (Array.isArray(adminSettings.aiHtmlModules)) {
-                return adminSettings.aiHtmlModules;
-            }
-            try {
-                const raw = localStorage.getItem(LOCAL_AI_CODE_MODULES_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
-                adminSettings.aiHtmlModules = Array.isArray(parsed) ? parsed : [];
-                return adminSettings.aiHtmlModules;
-            } catch (e) {
-                adminSettings.aiHtmlModules = [];
-                return [];
-            }
-        }
-
-        function persistAiHtmlModulesLocally(modules) {
-            try {
-                localStorage.setItem(LOCAL_AI_CODE_MODULES_KEY, JSON.stringify(modules));
-            } catch (e) {}
-        }
-
-        function getTargetMountContainer(zone) {
-            const appShell = document.querySelector('body > div.max-w-md') || document.body;
-            if (zone === 'home') return document.getElementById('adminManagedHomeContent') || document.getElementById('homeView') || appShell;
-            if (zone === 'feed') return document.getElementById('adminManagedFeedContent') || document.getElementById('socialFeedPosts') || appShell;
-            if (zone === 'media') return document.getElementById('adminManagedMediaContent') || document.getElementById('socialMediaPosts') || appShell;
-            if (zone === 'video') return document.getElementById('adminManagedVideoContent') || document.getElementById('socialVideoPosts') || appShell;
-            if (zone === 'inbox') return document.getElementById('socialInboxList') || appShell;
-            if (zone === 'profile') return document.getElementById('adminManagedProfileContent') || document.getElementById('mySocialPosts') || appShell;
-            if (zone === 'header') {
-                const header = document.querySelector('header');
-                if (header && header.parentElement) {
-                    let slot = document.getElementById('aiHeaderInjectSlot');
-                    if (!slot) {
-                        slot = document.createElement('div');
-                        slot.id = 'aiHeaderInjectSlot';
-                        slot.className = 'shrink-0';
-                        header.insertAdjacentElement('afterend', slot);
-                    }
-                    return slot;
-                }
-            }
-            let globalSlot = document.getElementById('aiGlobalFloatingSlot');
-            if (!globalSlot) {
-                globalSlot = document.createElement('div');
-                globalSlot.id = 'aiGlobalFloatingSlot';
-                appShell.appendChild(globalSlot);
-            }
-            return globalSlot;
-        }
-
-        function executeInjectedHtmlCode(container, rawCode, moduleId) {
-            const template = document.createElement('template');
-            template.innerHTML = rawCode;
-            const fragment = template.content.cloneNode(true);
-            const scripts = Array.from(fragment.querySelectorAll('script'));
-            scripts.forEach(s => s.remove());
-
-            const wrapper = document.createElement('div');
-            wrapper.setAttribute('data-ai-module-id', moduleId);
-            wrapper.className = 'ai-injected-module-wrapper';
-            wrapper.appendChild(fragment);
-            container.appendChild(wrapper);
-
-            scripts.forEach(oldScript => {
-                const newScript = document.createElement('script');
-                newScript.setAttribute('data-ai-module-script', moduleId);
-                Array.from(oldScript.attributes).forEach(attr => {
-                    newScript.setAttribute(attr.name, attr.value);
-                });
-                newScript.textContent = oldScript.textContent;
-                document.body.appendChild(newScript);
-            });
-        }
-
-        function applyAllAiHtmlModules() {
-            const modules = getAiHtmlModules();
-            document.querySelectorAll('[data-ai-module-id]').forEach(el => el.remove());
-            document.querySelectorAll('script[data-ai-module-script]').forEach(el => el.remove());
-
-            let activeCount = 0;
-            modules.forEach(mod => {
-                if (!mod || !mod.enabled || !mod.code) return;
-                activeCount++;
-                try {
-                    const target = getTargetMountContainer(mod.zone || 'floating');
-                    if (target) {
-                        executeInjectedHtmlCode(target, mod.code, mod.id);
-                    }
-                } catch (err) {
-                    console.warn('AI HTML module render error:', mod.id, err);
-                }
-            });
-
-            const badge = document.getElementById('aiBuilderActiveCountBadge');
-            if (badge) badge.textContent = `${activeCount}টি কোড সক্রিয়`;
-            renderAiCodeModulesList();
-        }
-
-        window.loadAiHtmlFileToEditor = function(event) {
-            const file = event.target?.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const content = String(e.target?.result || '');
-                const editor = document.getElementById('aiCodeEditorInput');
-                const titleInp = document.getElementById('aiCodeTitleInput');
-                if (editor) editor.value = content;
-                if (titleInp && !titleInp.value.trim()) {
-                    titleInp.value = file.name.replace(/\.[^/.]+$/, '');
-                }
-                showToast('HTML ফাইল থেকে কোড লোড হয়েছে! এখন "কোড অ্যাপে যুক্ত ও আপডেট করুন" চাপুন।', 'fa-file-code text-fuchsia-300');
-            };
-            reader.readAsText(file, 'UTF-8');
-            event.target.value = '';
-        };
-
-        window.insertAiSampleSnippet = function() {
-            const editor = document.getElementById('aiCodeEditorInput');
-            const titleInp = document.getElementById('aiCodeTitleInput');
-            const zoneSel = document.getElementById('aiCodeTargetZone');
-            if (titleInp && !titleInp.value.trim()) titleInp.value = 'VIP অফার ব্যানার';
-            if (zoneSel) zoneSel.value = 'home';
-            if (editor) {
-                editor.value = `<div style="margin:8px 0;padding:12px 14px;border-radius:16px;background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 20px rgba(236,72,153,.35);">
-  <span>✨ স্পেশাল লাইভ অফার চলছে! এখনই যুক্ত হোন</span>
-  <button type="button" onclick="openNabilaSupportChat()" style="background:#fff;color:#1e1b4b;border:none;padding:5px 10px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;">চ্যাট করুন</button>
-</div>`;
-            }
-        };
-
-        window.resetAiCodeEditor = function() {
-            const editId = document.getElementById('aiCodeEditId');
-            const titleInp = document.getElementById('aiCodeTitleInput');
-            const zoneSel = document.getElementById('aiCodeTargetZone');
-            const editor = document.getElementById('aiCodeEditorInput');
-            const btnLabel = document.getElementById('aiCodeApplyBtnLabel');
-            const statusMsg = document.getElementById('aiCodeStatusMsg');
-            if (editId) editId.value = '';
-            if (titleInp) titleInp.value = '';
-            if (zoneSel) zoneSel.value = 'floating';
-            if (editor) editor.value = '';
-            if (btnLabel) btnLabel.textContent = 'কোড অ্যাপে যুক্ত ও আপডেট করুন';
-            if (statusMsg) statusMsg.textContent = '';
-        };
-
-        window.applyAiHtmlCodeUpdate = async function() {
-            if (!isSecretAdmin || !adminUnlocked) {
-                showToast('আগে অ্যাডমিন প্যানেল আনলক করুন।', 'fa-lock text-amber-300');
-                return;
-            }
-            const editId = (document.getElementById('aiCodeEditId')?.value || '').trim();
-            const title = (document.getElementById('aiCodeTitleInput')?.value || '').trim() || `AI আপডেট #${getAiHtmlModules().length + 1}`;
-            const zone = document.getElementById('aiCodeTargetZone')?.value || 'floating';
-            const code = (document.getElementById('aiCodeEditorInput')?.value || '').trim();
-            const statusMsg = document.getElementById('aiCodeStatusMsg');
-
-            if (!code) {
-                showToast('আগে HTML কোড লিখুন বা পেস্ট করুন।', 'fa-circle-exclamation text-amber-400');
-                return;
-            }
-
-            const modules = [...getAiHtmlModules()];
-            if (editId) {
-                const idx = modules.findIndex(m => m.id === editId);
-                if (idx >= 0) {
-                    modules[idx] = { ...modules[idx], title, zone, code, updatedAt: Date.now() };
-                }
-            } else {
-                modules.unshift({
-                    id: 'aimod-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                    title,
-                    zone,
-                    code,
-                    enabled: true,
-                    createdAt: Date.now(),
-                    updatedAt: Date.now()
-                });
-            }
-
-            adminSettings.aiHtmlModules = modules;
-            persistAiHtmlModulesLocally(modules);
-            applyAllAiHtmlModules();
-            await saveGlobalSettings();
-            resetAiCodeEditor();
-
-            if (statusMsg) {
-                statusMsg.textContent = `✅ "${title}" কোডটি আগের কোনো কোড না মুছে সফলভাবে অ্যাপে যুক্ত ও আপডেট হয়েছে!`;
-            }
-            showToast('অ্যাপ নতুন HTML কোড অনুযায়ী লাইভ আপডেট হয়েছে!', 'fa-wand-magic-sparkles text-fuchsia-300');
-        };
-
-        window.editAiHtmlModule = function(id) {
-            const mod = getAiHtmlModules().find(m => m.id === id);
-            if (!mod) return;
-            const editId = document.getElementById('aiCodeEditId');
-            const titleInp = document.getElementById('aiCodeTitleInput');
-            const zoneSel = document.getElementById('aiCodeTargetZone');
-            const editor = document.getElementById('aiCodeEditorInput');
-            const btnLabel = document.getElementById('aiCodeApplyBtnLabel');
-            if (editId) editId.value = mod.id;
-            if (titleInp) titleInp.value = mod.title || '';
-            if (zoneSel) zoneSel.value = mod.zone || 'floating';
-            if (editor) editor.value = mod.code || '';
-            if (btnLabel) btnLabel.textContent = 'আপডেটেড কোড সেভ করুন';
-            document.getElementById('adminTab-aibuilder')?.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        window.toggleAiHtmlModule = async function(id) {
-            const modules = [...getAiHtmlModules()];
-            const mod = modules.find(m => m.id === id);
-            if (!mod) return;
-            mod.enabled = !mod.enabled;
-            adminSettings.aiHtmlModules = modules;
-            persistAiHtmlModulesLocally(modules);
-            applyAllAiHtmlModules();
-            await saveGlobalSettings();
-            showToast(mod.enabled ? 'কোডটি চালু করা হয়েছে।' : 'কোডটি সাময়িক বন্ধ করা হয়েছে।', 'fa-power-off text-cyan-300');
-        };
-
-        window.deleteAiHtmlModule = async function(id) {
-            const modules = getAiHtmlModules().filter(m => m.id !== id);
-            adminSettings.aiHtmlModules = modules;
-            persistAiHtmlModulesLocally(modules);
-            applyAllAiHtmlModules();
-            await saveGlobalSettings();
-            showToast('যুক্ত করা কোডটি মুছে ফেলা হয়েছে।', 'fa-trash text-amber-300');
-        };
-
-        function renderAiCodeModulesList() {
-            const listEl = document.getElementById('aiCodeModulesList');
-            if (!listEl) return;
-            const modules = getAiHtmlModules();
-            const zoneLabels = {
-                floating: 'গ্লোবাল ওভারলে',
-                home: 'হোম স্ক্রিন',
-                feed: 'পোস্ট ফিড',
-                media: 'মিডিয়া গ্যালারি',
-                video: 'ভিডিও ফিড',
-                inbox: 'ইনবক্স',
-                profile: 'প্রোফাইল',
-                header: 'টপ হেডার'
-            };
-            if (modules.length === 0) {
-                listEl.innerHTML = '<p class="text-center text-xs text-white/40 py-4">এখনো কোনো কাস্টম AI HTML কোড যুক্ত করা হয়নি।</p>';
-                return;
-            }
-            listEl.innerHTML = modules.map(mod => `
-                <div class="p-3 rounded-xl bg-slate-900/90 border ${mod.enabled ? 'border-fuchsia-400/35' : 'border-white/10 opacity-65'} space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold text-white truncate">${escapeHTML(mod.title || 'AI কোড')}</div>
-                            <div class="text-[10px] text-fuchsia-200/75">অবস্থান: ${escapeHTML(zoneLabels[mod.zone] || mod.zone)} • ${mod.enabled ? '🟢 চালু' : '⚪ বন্ধ'}</div>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="toggleAiHtmlModule('${escapeAttr(mod.id)}')" class="px-2 py-1 rounded-lg ${mod.enabled ? 'bg-emerald-500/20 text-emerald-200' : 'bg-white/10 text-white/70'} text-[10px] font-bold cursor-pointer">
-                                ${mod.enabled ? 'বন্ধ' : 'চালু'}
-                            </button>
-                            <button type="button" onclick="editAiHtmlModule('${escapeAttr(mod.id)}')" class="px-2 py-1 rounded-lg bg-blue-500/20 text-blue-200 text-[10px] cursor-pointer">
-                                এডিট
-                            </button>
-                            <button type="button" onclick="deleteAiHtmlModule('${escapeAttr(mod.id)}')" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-200 text-[10px] cursor-pointer">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <pre class="text-[10px] font-mono text-emerald-300/80 bg-black/50 p-2 rounded-lg overflow-x-auto max-h-16">${escapeHTML((mod.code || '').slice(0, 220))}${(mod.code || '').length > 220 ? '...' : ''}</pre>
-                </div>
-            `).join('');
-        }
 
         // Initialize App & Firebase Sync
         async function bootApp() {
@@ -5964,7 +5350,6 @@
             const composerHost = document.getElementById('profilePostComposerHost');
             if (composerPanel && composerHost) composerHost.appendChild(composerPanel);
             renderSocialInbox();
-            updateAiAlertBadges();
             renderAdminCustomizerLists();
 
             // Always open the real user-post feed as the public home screen.
@@ -6085,21 +5470,6 @@
                     renderSocialFeeds();
                 });
 
-                if (isSecretAdmin) {
-                    const aiReportsRef = collection(db, 'artifacts', appId, 'public', 'data', 'ai_post_reports');
-                    onSnapshot(aiReportsRef, (snap) => {
-                        const cloudAlerts = [];
-                        snap.forEach(d => cloudAlerts.push({ id: d.id, ...d.data() }));
-                        if (cloudAlerts.length > 0) {
-                            const map = new Map();
-                            aiAutoAlerts.forEach(a => { if (a && a.id) map.set(a.id, a); });
-                            cloudAlerts.forEach(a => { if (a && a.id) map.set(a.id, a); });
-                            aiAutoAlerts = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                            persistAiAutoAlerts();
-                            renderAiAlertsInbox();
-                        }
-                    });
-                }
 
                 const dmRef = collection(db, 'artifacts', appId, 'public', 'data', 'direct_messages');
                 onSnapshot(dmRef, (snap) => {
@@ -6168,6 +5538,369 @@
             endrzoInstallPrompt = null;
             document.getElementById('endrzoInstallAppButton')?.remove();
         });
+
+        // ============================================================================
+        // DUAL AI SYSTEM:
+        // 1) App Premium Design & Live Updater AI
+        // 2) Admin Panel Feature Builder AI (Persistent in localStorage + Firestore)
+        // ============================================================================
+        const AI_STORAGE_KEY = 'endrzo_dual_ai_state_v1';
+
+        function loadDualAiState() {
+            const fallback = {
+                apiKey: '',
+                appOverrides: {
+                    theme: 'default',
+                    customCss: '',
+                    customHtmlWidget: '',
+                    bannerHeading: '',
+                    bannerSub: ''
+                },
+                adminFeatures: []
+            };
+            try {
+                const raw = localStorage.getItem(AI_STORAGE_KEY);
+                if (!raw) return fallback;
+                const p = JSON.parse(raw);
+                return {
+                    apiKey: p.apiKey || '',
+                    appOverrides: { ...fallback.appOverrides, ...(p.appOverrides || {}) },
+                    adminFeatures: Array.isArray(p.adminFeatures) ? p.adminFeatures : []
+                };
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        let dualAiState = loadDualAiState();
+
+        async function persistDualAiState() {
+            try {
+                localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(dualAiState));
+            } catch (e) {}
+            adminSettings.dualAiState = dualAiState;
+            await saveGlobalSettings();
+        }
+
+        window.saveAiEngineKeys = function() {
+            const k = (document.getElementById('appAiApiKeyInput')?.value || '').trim();
+            dualAiState.apiKey = k;
+            persistDualAiState();
+            showToast('AI API Key সেভ হয়েছে!', 'fa-circle-check text-green-400');
+        };
+
+        function appendAiChatBubble(containerId, sender, htmlMsg) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            const div = document.createElement('div');
+            div.className = sender === 'user'
+                ? 'p-2.5 rounded-xl bg-white/10 border border-white/15 text-white text-right ml-6'
+                : 'p-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500/15 to-cyan-500/15 border border-white/15 text-white mr-4';
+            div.innerHTML = htmlMsg;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        window.applyAiPremiumAppOverrides = function() {
+            const ov = (adminSettings.dualAiState && adminSettings.dualAiState.appOverrides) || dualAiState.appOverrides || {};
+            let styleTag = document.getElementById('endrzoAiPremiumStyleTag');
+            if (!styleTag) {
+                styleTag = document.createElement('style');
+                styleTag.id = 'endrzoAiPremiumStyleTag';
+                document.head.appendChild(styleTag);
+            }
+
+            const themeMap = {
+                gold: `
+                    body { background: radial-gradient(circle at top, #2c1d05 0%, #0f0a03 55%, #050301 100%) !important; }
+                    .glass-card { border-color: rgba(251, 191, 36, 0.35) !important; box-shadow: 0 12px 40px rgba(245, 158, 11, 0.18) !important; }
+                    .endrzo-banner { background: radial-gradient(circle at center, #78350f, #1c1003 68%, #070400) !important; border-color: rgba(251, 191, 36, 0.55) !important; }
+                    #socialBottomNav { background: rgba(15, 10, 3, 0.96) !important; border-top-color: rgba(251, 191, 36, 0.3) !important; }
+                `,
+                neon: `
+                    body { background: linear-gradient(135deg, #090318 0%, #2b0947 50%, #4a0736 100%) !important; }
+                    .glass-card { background: rgba(255, 255, 255, 0.11) !important; border-color: rgba(244, 114, 182, 0.45) !important; box-shadow: 0 0 36px rgba(236, 72, 153, 0.28) !important; }
+                    .endrzo-banner { border-color: rgba(244, 114, 182, 0.65) !important; box-shadow: 0 0 30px rgba(236, 72, 153, 0.35) !important; }
+                `,
+                emerald: `
+                    body { background: linear-gradient(135deg, #021a16 0%, #06372f 50%, #0b192c 100%) !important; }
+                    .glass-card { border-color: rgba(52, 211, 153, 0.35) !important; }
+                    .endrzo-banner { background: radial-gradient(circle at center, #065f46, #021c17 68%, #010b09) !important; border-color: rgba(52, 211, 153, 0.5) !important; }
+                `,
+                default: ''
+            };
+
+            styleTag.textContent = (themeMap[ov.theme] || '') + '\n' + (ov.customCss || '');
+
+            if (ov.bannerHeading) {
+                const bTitle = document.getElementById('bannerMainTitle');
+                if (bTitle) bTitle.textContent = ov.bannerHeading;
+            }
+            if (ov.bannerSub) {
+                const bTag = document.getElementById('bannerTaglineText');
+                if (bTag) bTag.textContent = ov.bannerSub;
+            }
+
+            const homeExtra = document.getElementById('adminManagedHomeContent');
+            if (homeExtra && ov.customHtmlWidget !== undefined) {
+                let aiSlot = document.getElementById('aiInjectedAppPremiumBanner');
+                if (!aiSlot) {
+                    aiSlot = document.createElement('div');
+                    aiSlot.id = 'aiInjectedAppPremiumBanner';
+                    homeExtra.prepend(aiSlot);
+                }
+                aiSlot.innerHTML = ov.customHtmlWidget || '';
+            }
+        };
+
+        window.runAppUpdaterAiPrompt = function(promptText) {
+            const inp = document.getElementById('appAiCommandInput');
+            if (inp) inp.value = promptText;
+            window.handleAppAiCommand({ preventDefault: () => {} });
+        };
+
+        window.handleAppAiCommand = async function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const inp = document.getElementById('appAiCommandInput');
+            const prompt = (inp?.value || '').trim();
+            if (!prompt) return;
+            if (inp) inp.value = '';
+
+            appendAiChatBubble('appAiChatLog', 'user', escapeHTML(prompt));
+            const lower = prompt.toLowerCase();
+            let actionsDone = [];
+
+            if (/gold|গোল্ড|স্বর্ণ|luxury|লাক্সারি/.test(lower)) {
+                dualAiState.appOverrides.theme = 'gold';
+                actionsDone.push('Royal Gold Luxury প্রিমিয়াম থিম প্রয়োগ করা হয়েছে');
+            } else if (/neon|নিয়ন|pink|পিংক|glass|গ্লাস/.test(lower)) {
+                dualAiState.appOverrides.theme = 'neon';
+                actionsDone.push('Cyber Neon Pink Ultra Glass থিম প্রয়োগ করা হয়েছে');
+            } else if (/emerald|সবুজ|diamond|ডায়মন্ড|vip/.test(lower)) {
+                dualAiState.appOverrides.theme = 'emerald';
+                actionsDone.push('Emerald Diamond VIP প্রিমিয়াম থিম প্রয়োগ করা হয়েছে');
+            } else if (/reset|ডিফল্ট|আগের মতো|রিসেট/.test(lower)) {
+                dualAiState.appOverrides = { theme: 'default', customCss: '', customHtmlWidget: '', bannerHeading: '', bannerSub: '' };
+                actionsDone.push('অ্যাপের ডিফল্ট প্রিমিয়াম ডিজাইন ফিরিয়ে আনা হয়েছে');
+            }
+
+            const noticeMatch = prompt.match(/(?:নোটিস|notice|অফার|offer)\s*(?:দাও|করো|লেখো|:|-)?\s*[:\-]?\s*(.+)/i);
+            if (noticeMatch && noticeMatch[1] && noticeMatch[1].length > 3) {
+                adminSettings.noticeActive = true;
+                adminSettings.noticeText = noticeMatch[1].trim();
+                actionsDone.push(`লাইভ নোটিস চালু হয়েছে: "${adminSettings.noticeText}"`);
+            }
+
+            const phoneMatch = prompt.match(/(01[3-9]\d{8})/);
+            if (phoneMatch) {
+                if (/nagad|নগদ/.test(lower)) {
+                    adminSettings.payment.nagad = phoneMatch[1];
+                    actionsDone.push(`Nagad নম্বর আপডেট হয়েছে: ${phoneMatch[1]}`);
+                } else {
+                    adminSettings.payment.bkash = phoneMatch[1];
+                    if (/সব|both|উভয়/.test(lower)) adminSettings.payment.nagad = phoneMatch[1];
+                    actionsDone.push(`bKash নম্বর আপডেট হয়েছে: ${phoneMatch[1]}`);
+                }
+            }
+
+            const titleMatch = prompt.match(/(?:অ্যাপের নাম|নাম|title|ব্যানার)\s*(?:বদলে|পরিবর্তন করে|করো|:)?\s*["']?([A-Za-z0-9\u0980-\u09FF _-]{2,30})["']?\s*(?:করো|দাও|রাখো)?$/i);
+            if (titleMatch && titleMatch[1] && !/প্রিমিয়াম|থিম|সুন্দর/.test(titleMatch[1])) {
+                const newName = titleMatch[1].trim();
+                dualAiState.appOverrides.bannerHeading = newName;
+                adminSettings.branding.appTitleBn = newName;
+                adminSettings.branding.appTitleEn = newName;
+                actionsDone.push(`অ্যাপ ও ব্যানার শিরোনাম "${newName}" করা হয়েছে`);
+            }
+
+            if (actionsDone.length === 0) {
+                dualAiState.appOverrides.theme = dualAiState.appOverrides.theme === 'default' ? 'neon' : dualAiState.appOverrides.theme;
+                dualAiState.appOverrides.customCss = `
+                    .action-btn > div { box-shadow: 0 10px 28px rgba(236, 72, 153, 0.35), inset 0 1px 1px rgba(255,255,255,0.4) !important; }
+                    header { background: linear-gradient(90deg, rgba(15,23,42,0.9), rgba(88,28,135,0.45), rgba(15,23,42,0.9)) !important; }
+                `;
+                dualAiState.appOverrides.customHtmlWidget = `
+                    <div class="p-3 rounded-2xl bg-gradient-to-r from-amber-500/20 via-pink-500/20 to-purple-600/20 border border-amber-300/35 text-center shadow-lg">
+                        <div class="text-xs font-extrabold text-amber-200">✨ VIP PREMIUM EXPERIENCE ACTIVE ✨</div>
+                        <div class="text-[11px] text-white/85 mt-0.5">${escapeHTML(prompt)}</div>
+                    </div>
+                `;
+                actionsDone.push('অ্যাপের বাটন, হেডার ও কার্ডগুলোতে প্রিমিয়াম গ্লাস ও গ্লো ইফেক্ট যুক্ত করা হয়েছে');
+            }
+
+            await persistDualAiState();
+            applyAiPremiumAppOverrides();
+            appendAiChatBubble('appAiChatLog', 'ai', `✅ <b>সম্পন্ন হয়েছে:</b><br>• ${actionsDone.map(escapeHTML).join('<br>• ')}`);
+            showToast('AI অ্যাপটি প্রিমিয়ামভাবে আপডেট করেছে!', 'fa-wand-magic-sparkles text-amber-300');
+        };
+
+        window.runPanelBuilderAiPrompt = function(promptText) {
+            const inp = document.getElementById('panelAiCommandInput');
+            if (inp) inp.value = promptText;
+            window.handlePanelAiCommand({ preventDefault: () => {} });
+        };
+
+        window.handlePanelAiCommand = async function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const inp = document.getElementById('panelAiCommandInput');
+            const prompt = (inp?.value || '').trim();
+            if (!prompt) return;
+            if (inp) inp.value = '';
+
+            appendAiChatBubble('panelAiChatLog', 'user', escapeHTML(prompt));
+            const lower = prompt.toLowerCase();
+            const featureId = 'aifeat-' + Date.now();
+            let newFeature = null;
+
+            if (/আয়|হিসাব|ক্যালকুলেটর|টাকা|income|calculator/.test(lower)) {
+                newFeature = {
+                    id: featureId,
+                    title: '💰 দৈনিক আয় ও পেমেন্ট ক্যালকুলেটর',
+                    kind: 'calculator',
+                    data: { entries: [] }
+                };
+            } else if (/অফার|ডিসকাউন্ট|offer|promo/.test(lower)) {
+                newFeature = {
+                    id: featureId,
+                    title: '🎁 কুইক অফার ও নোটিস পাবলিশার',
+                    kind: 'offer',
+                    data: {}
+                };
+            } else if (/চেকলিস্ট|টাস্ক|todo|task|list/.test(lower)) {
+                newFeature = {
+                    id: featureId,
+                    title: '✅ এডমিন ডেইলি টাস্ক চেকলিস্ট',
+                    kind: 'checklist',
+                    data: { items: ['নতুন ইনবক্স মেসেজ চেক করা', 'পেমেন্ট TrxID ভেরিফাই করা'] }
+                };
+            } else {
+                newFeature = {
+                    id: featureId,
+                    title: `🛠️ ${prompt.slice(0, 42)}`,
+                    kind: 'tracker',
+                    data: { notes: [] }
+                };
+            }
+
+            dualAiState.adminFeatures.unshift(newFeature);
+            await persistDualAiState();
+            renderAiBuiltAdminFeatures();
+            appendAiChatBubble('panelAiChatLog', 'ai', `🚀 <b>নতুন ফিচার যোগ হয়েছে:</b> "${escapeHTML(newFeature.title)}" — নিচে সরাসরি ব্যবহার করতে পারবেন।`);
+            showToast('এডমিন প্যানেলে নতুন ফিচার যুক্ত হয়েছে!', 'fa-robot text-cyan-300');
+        };
+
+        window.deleteAiBuiltFeature = async function(id) {
+            dualAiState.adminFeatures = (dualAiState.adminFeatures || []).filter(f => f.id !== id);
+            await persistDualAiState();
+            renderAiBuiltAdminFeatures();
+            showToast('ফিচারটি মুছে ফেলা হয়েছে।', 'fa-trash text-amber-300');
+        };
+
+        window.addAiCalculatorEntry = async function(featureId) {
+            const labelInp = document.getElementById(`calcLabel-${featureId}`);
+            const amtInp = document.getElementById(`calcAmt-${featureId}`);
+            const label = (labelInp?.value || '').trim() || 'প্যাকেজ আয়';
+            const amount = Number(amtInp?.value || 0);
+            if (!amount) return;
+            const feat = dualAiState.adminFeatures.find(f => f.id === featureId);
+            if (!feat) return;
+            feat.data.entries = feat.data.entries || [];
+            feat.data.entries.unshift({ label, amount, time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) });
+            await persistDualAiState();
+            renderAiBuiltAdminFeatures();
+        };
+
+        window.addAiTrackerItem = async function(featureId) {
+            const inp = document.getElementById(`trackerInp-${featureId}`);
+            const val = (inp?.value || '').trim();
+            if (!val) return;
+            const feat = dualAiState.adminFeatures.find(f => f.id === featureId);
+            if (!feat) return;
+            if (feat.kind === 'checklist') {
+                feat.data.items = feat.data.items || [];
+                feat.data.items.unshift(val);
+            } else {
+                feat.data.notes = feat.data.notes || [];
+                feat.data.notes.unshift(`${val} (${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })})`);
+            }
+            await persistDualAiState();
+            renderAiBuiltAdminFeatures();
+        };
+
+        window.publishAiQuickOffer = async function(featureId) {
+            const inp = document.getElementById(`offerInp-${featureId}`);
+            const text = (inp?.value || '').trim();
+            if (!text) return;
+            adminSettings.noticeActive = true;
+            adminSettings.noticeText = text;
+            await saveGlobalSettings();
+            showToast('অফারটি অ্যাপের লাইভ ব্যানারে প্রকাশিত হয়েছে!', 'fa-bullhorn text-amber-300');
+        };
+
+        function renderAiBuiltAdminFeatures() {
+            const host = document.getElementById('aiGeneratedAdminFeaturesHost');
+            const countBadge = document.getElementById('aiBuiltFeaturesCount');
+            const list = dualAiState.adminFeatures || [];
+            if (countBadge) countBadge.textContent = `${list.length}টি ফিচার`;
+            if (!host) return;
+
+            if (list.length === 0) {
+                host.innerHTML = `<div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center text-[11px] text-white/45">এখনো কোনো AI ফিচার তৈরি করা হয়নি। উপরে কমান্ড লিখে তৈরি করুন।</div>`;
+                return;
+            }
+
+            host.innerHTML = list.map(feat => {
+                let bodyHtml = '';
+                if (feat.kind === 'calculator') {
+                    const entries = feat.data?.entries || [];
+                    const total = entries.reduce((s, x) => s + Number(x.amount || 0), 0);
+                    bodyHtml = `
+                        <div class="flex items-center justify-between text-xs bg-emerald-500/15 border border-emerald-400/30 rounded-xl px-3 py-2">
+                            <span class="text-emerald-200 font-semibold">মোট সংগৃহীত আয়:</span>
+                            <strong class="text-emerald-300 text-sm">${total} টাকা</strong>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <input id="calcLabel-${feat.id}" type="text" placeholder="বিবরণ (যেমন: ৩০ মি. কল)" class="flex-1 min-w-0 bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            <input id="calcAmt-${feat.id}" type="number" placeholder="টাকা" class="w-24 bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            <button type="button" onclick="addAiCalculatorEntry('${feat.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/30 text-emerald-100 text-xs font-bold cursor-pointer">+</button>
+                        </div>
+                        <div class="space-y-1 max-h-28 overflow-y-auto">
+                            ${entries.map(en => `<div class="flex justify-between text-[11px] text-white/80 bg-black/30 px-2.5 py-1 rounded-lg"><span>${escapeHTML(en.label)} (${escapeHTML(en.time)})</span><b class="text-amber-300">${en.amount}৳</b></div>`).join('')}
+                        </div>
+                    `;
+                } else if (feat.kind === 'offer') {
+                    bodyHtml = `
+                        <div class="flex gap-1.5">
+                            <input id="offerInp-${feat.id}" type="text" placeholder="নতুন অফার বা জরুরি নোটিস লিখুন..." class="flex-1 min-w-0 bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            <button type="button" onclick="publishAiQuickOffer('${feat.id}')" class="px-3 py-1.5 rounded-lg bg-pink-500/35 text-pink-100 text-xs font-bold cursor-pointer">লাইভ দিন</button>
+                        </div>
+                    `;
+                } else {
+                    const rows = feat.kind === 'checklist' ? (feat.data?.items || []) : (feat.data?.notes || []);
+                    bodyHtml = `
+                        <div class="flex gap-1.5">
+                            <input id="trackerInp-${feat.id}" type="text" placeholder="নতুন তথ্য বা আইটেম যোগ করুন..." class="flex-1 min-w-0 bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            <button type="button" onclick="addAiTrackerItem('${feat.id}')" class="px-3 py-1.5 rounded-lg bg-cyan-500/30 text-cyan-100 text-xs font-bold cursor-pointer">যোগ</button>
+                        </div>
+                        <div class="space-y-1 max-h-28 overflow-y-auto">
+                            ${rows.map(r => `<div class="text-[11px] text-white/85 bg-black/30 px-2.5 py-1.5 rounded-lg border border-white/5">• ${escapeHTML(r)}</div>`).join('')}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="p-3 rounded-2xl bg-white/5 border border-cyan-400/25 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-bold text-white truncate">${escapeHTML(feat.title)}</h4>
+                            <button type="button" onclick="deleteAiBuiltFeature('${feat.id}')" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-200 text-[10px] cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        ${bodyHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        renderAiBuiltAdminFeatures();
+        applyAiPremiumAppOverrides();
     </script>
     <script>
 if ("serviceWorker" in navigator) {
@@ -6178,6 +5911,118 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.error("Service Worker Error:", error));
   });
 }
+    </script>
+
+    <script>
+        (function initFullScreenShareAndTapAuth() {
+            function getActiveProfileUid() {
+                if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) {
+                    return currentUser.uid;
+                }
+                if (typeof getOrCreateLocalUserId === 'function') {
+                    return getOrCreateLocalUserId();
+                }
+                return 'guest-user';
+            }
+
+            function getActiveProfileName() {
+                if (typeof userProfile !== 'undefined' && userProfile && userProfile.name) {
+                    return userProfile.name;
+                }
+                const el = document.getElementById('myProfileName');
+                return (el && el.textContent && el.textContent.trim()) || 'প্রোফাইল';
+            }
+
+            window.shareMyProfileLink = async function shareMyProfileLink() {
+                const uid = getActiveProfileUid();
+                const name = getActiveProfileName();
+                const url = new URL(window.location.href);
+                url.searchParams.set('profile', uid);
+                const shareUrl = url.toString();
+                const shareTitle = `${name} — প্রোফাইল`;
+                const shareText = `${name} এর প্রোফাইল দেখুন: ${shareUrl}`;
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: shareTitle,
+                            text: shareText,
+                            url: shareUrl
+                        });
+                        if (typeof showToast === 'function') {
+                            showToast('প্রোফাইল লিংক শেয়ার করা হয়েছে!', 'fa-share-nodes text-pink-400');
+                        }
+                        return;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                    }
+                }
+
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(shareUrl);
+                        if (typeof showToast === 'function') {
+                            showToast('প্রোফাইল লিংক কপি হয়েছে!', 'fa-copy text-cyan-300');
+                        }
+                        return;
+                    }
+                } catch (e) {}
+
+                window.prompt('আপনার প্রোফাইল লিংক কপি করুন:', shareUrl);
+            };
+
+            function hasCompletedUserAuth() {
+                if (typeof isSecretAdmin !== 'undefined' && isSecretAdmin) return true;
+                if (localStorage.getItem('ENDRZO_USER_LOGGED_OUT') === '1') return false;
+                if (localStorage.getItem('ENDRZO_USER_AUTH_DONE') === '1') return true;
+                try {
+                    if (typeof auth !== 'undefined' && auth && auth.currentUser && !auth.currentUser.isAnonymous) {
+                        return true;
+                    }
+                } catch (e) {}
+                return false;
+            }
+
+            function openLoginRegisterPrompt(event) {
+                if (hasCompletedUserAuth()) return;
+                const overlay = document.getElementById('accountAuthOverlay');
+                if (!overlay) return;
+                if (overlay.contains(event.target)) return;
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+                overlay.style.position = 'fixed';
+                overlay.style.inset = '0';
+                overlay.style.zIndex = '10000';
+
+                if (typeof setAuthMode === 'function') {
+                    setAuthMode('login');
+                }
+                const statusEl = document.getElementById('accountAuthMessage');
+                if (statusEl && !statusEl.textContent) {
+                    statusEl.textContent = 'অ্যাপে প্রবেশ করতে লগইন অথবা রেজিস্ট্রেশন করুন।';
+                }
+            }
+
+            // Capture-phase listener: tapping anywhere on the page/app by a new user opens login/registration
+            document.addEventListener('click', function(event) {
+                if (!hasCompletedUserAuth()) {
+                    openLoginRegisterPrompt(event);
+                }
+            }, true);
+
+            // Hook login/register form submissions to record completed auth state
+            document.addEventListener('submit', function(event) {
+                const formId = event.target && event.target.id;
+                if (formId === 'accountLoginForm' || formId === 'accountRegisterForm') {
+                    localStorage.setItem('ENDRZO_USER_AUTH_DONE', '1');
+                    localStorage.removeItem('ENDRZO_USER_LOGGED_OUT');
+                }
+            }, true);
+        })();
     </script>
 </body>
 </html>
